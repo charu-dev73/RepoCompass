@@ -3,6 +3,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+import httpx
+
 from engine.fetch import (
     GitHubAPIError,
     InvalidArchiveError,
@@ -21,6 +23,8 @@ EXPECTED_ERRORS = (
     GitHubAPIError,
     UnsafeArchiveError,
     InvalidArchiveError,
+    OSError,
+    httpx.HTTPError,
 )
 
 

@@ -127,6 +127,65 @@ def test_invalid_url_prints_error_and_returns_1(monkeypatch, capsys):
     assert "Not a github.com URL" in capsys.readouterr().err
 
 
+def test_private_repo_prints_not_found_and_returns_1(monkeypatch, capsys):
+    import httpx
+
+    def fake_get(*args, **kwargs):
+        return httpx.Response(
+            200,
+            json={
+                "full_name": "example/repo",
+                "default_branch": "main",
+                "size": 100,
+                "language": "Python",
+                "private": True,
+            },
+        )
+
+    monkeypatch.setattr("engine.fetch.httpx.get", fake_get)
+    monkeypatch.setattr(
+        "engine.fetch.httpx.stream",
+        lambda *a, **k: (_ for _ in ()).throw(
+            AssertionError("zipball must not be requested")
+        ),
+    )
+    monkeypatch.setattr(
+        "engine.pipeline.discover_contribution_issues",
+        lambda *a, **k: (_ for _ in ()).throw(
+            AssertionError("should not fetch issues")
+        ),
+    )
+    monkeypatch.setattr(
+        "sys.argv",
+        ["cli.py", "https://github.com/example/repo"],
+    )
+
+    assert cli.main() == 1
+    captured = capsys.readouterr()
+    assert "not found, or it is not public" in captured.err
+    assert captured.out == (
+        "RepoCompass\n"
+        "Repository: https://github.com/example/repo\n"
+    )
+
+
+def test_io_error_prints_clean_error_and_returns_1(monkeypatch, capsys):
+    monkeypatch.setattr(
+        "sys.argv",
+        ["cli.py", "https://github.com/example/repo"],
+    )
+
+    def fail(*args, **kwargs):
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr(cli, "load_repository", fail)
+
+    assert cli.main() == 1
+    captured = capsys.readouterr()
+    assert "Error: [Errno 28] No space left on device" in captured.err
+    assert "Traceback" not in captured.err
+
+
 def _issue_snapshot(issue_discovery):
     from engine.discover import DiscoveryResult, DocDiscoveryResult
     from engine.graph import DependencyGraph

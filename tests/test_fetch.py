@@ -64,6 +64,8 @@ def test_get_repo_info_success(monkeypatch):
                 "default_branch": "main",
                 "size": 12311,
                 "language": "Python",
+                "private": False,
+                "visibility": "public",
             },
         )
 
@@ -143,6 +145,7 @@ def test_get_repo_info_rejects_missing_required_fields(
         "default_branch": "main",
         "size": 12311,
         "language": "Python",
+        "private": False,
     }
     payload.pop(missing_field)
 
@@ -180,6 +183,7 @@ def test_get_repo_info_rejects_invalid_field_types(
         "default_branch": "main",
         "size": 12311,
         "language": "Python",
+        "private": False,
     }
     payload[field] = value
 
@@ -201,12 +205,141 @@ def test_get_repo_info_accepts_null_language(monkeypatch):
                 "default_branch": "main",
                 "size": 12311,
                 "language": None,
+                "private": False,
             },
         )
 
     monkeypatch.setattr(httpx, "get", fake_get)
 
     assert get_repo_info("pallets", "flask")["language"] is None
+
+
+def test_get_repo_info_rejects_missing_private(monkeypatch):
+    payload = {
+        "full_name": "pallets/flask",
+        "default_branch": "main",
+        "size": 12311,
+        "language": "Python",
+    }
+
+    def fake_get(*args, **kwargs):
+        return httpx.Response(200, json=payload)
+
+    monkeypatch.setattr(httpx, "get", fake_get)
+
+    with pytest.raises(GitHubAPIError, match="'private' must be a boolean"):
+        get_repo_info("pallets", "flask")
+
+
+@pytest.mark.parametrize("value", [1, "false", None])
+def test_get_repo_info_rejects_non_bool_private(monkeypatch, value):
+    payload = {
+        "full_name": "pallets/flask",
+        "default_branch": "main",
+        "size": 12311,
+        "language": "Python",
+        "private": value,
+    }
+
+    def fake_get(*args, **kwargs):
+        return httpx.Response(200, json=payload)
+
+    monkeypatch.setattr(httpx, "get", fake_get)
+
+    with pytest.raises(GitHubAPIError, match="'private' must be a boolean"):
+        get_repo_info("pallets", "flask")
+
+
+def test_get_repo_info_rejects_private_true(monkeypatch):
+    payload = {
+        "full_name": "pallets/flask",
+        "default_branch": "main",
+        "size": 12311,
+        "language": "Python",
+        "private": True,
+    }
+
+    def fake_get(*args, **kwargs):
+        return httpx.Response(200, json=payload)
+
+    monkeypatch.setattr(httpx, "get", fake_get)
+
+    with pytest.raises(RepositoryNotFound):
+        get_repo_info("pallets", "flask")
+
+
+def test_get_repo_info_rejects_non_public_visibility(monkeypatch):
+    payload = {
+        "full_name": "pallets/flask",
+        "default_branch": "main",
+        "size": 12311,
+        "language": "Python",
+        "private": False,
+        "visibility": "internal",
+    }
+
+    def fake_get(*args, **kwargs):
+        return httpx.Response(200, json=payload)
+
+    monkeypatch.setattr(httpx, "get", fake_get)
+
+    with pytest.raises(RepositoryNotFound):
+        get_repo_info("pallets", "flask")
+
+
+def test_get_repo_info_rejects_private_visibility(monkeypatch):
+    payload = {
+        "full_name": "pallets/flask",
+        "default_branch": "main",
+        "size": 12311,
+        "language": "Python",
+        "private": False,
+        "visibility": "private",
+    }
+
+    def fake_get(*args, **kwargs):
+        return httpx.Response(200, json=payload)
+
+    monkeypatch.setattr(httpx, "get", fake_get)
+
+    with pytest.raises(RepositoryNotFound):
+        get_repo_info("pallets", "flask")
+
+
+def test_get_repo_info_accepts_public_visibility(monkeypatch):
+    payload = {
+        "full_name": "pallets/flask",
+        "default_branch": "main",
+        "size": 12311,
+        "language": "Python",
+        "private": False,
+        "visibility": "public",
+    }
+
+    def fake_get(*args, **kwargs):
+        return httpx.Response(200, json=payload)
+
+    monkeypatch.setattr(httpx, "get", fake_get)
+
+    assert get_repo_info("pallets", "flask")["full_name"] == "pallets/flask"
+
+
+def test_get_repo_info_private_true_still_not_found_even_if_other_field_malformed(monkeypatch):
+    payload = {
+        "full_name": "pallets/flask",
+        "default_branch": "main",
+        "size": "not-an-int",
+        "language": "Python",
+        "private": True,
+    }
+
+    def fake_get(*args, **kwargs):
+        return httpx.Response(200, json=payload)
+
+    monkeypatch.setattr(httpx, "get", fake_get)
+
+    with pytest.raises(RepositoryNotFound):
+        get_repo_info("pallets", "flask")
 
 
 def test_extract_repo_zip_extracts_regular_files(tmp_path):

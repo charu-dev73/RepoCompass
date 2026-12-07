@@ -297,6 +297,47 @@ def test_issue_not_found_warns_without_aborting(
     assert "not found" in captured.out
 
 
+def test_load_repository_private_repo_rejected(monkeypatch, tmp_path):
+    import httpx
+
+    def fake_get(*args, **kwargs):
+        return httpx.Response(
+            200,
+            json={
+                "full_name": "example/repo",
+                "default_branch": "main",
+                "size": 100,
+                "language": "Python",
+                "private": True,
+            },
+        )
+
+    monkeypatch.setattr("engine.fetch.httpx.get", fake_get)
+    monkeypatch.setattr(
+        "engine.fetch.httpx.stream",
+        lambda *a, **k: (_ for _ in ()).throw(
+            AssertionError("zipball must not be requested")
+        ),
+    )
+    monkeypatch.setattr(
+        pipeline,
+        "extract_repo_zip",
+        lambda *a, **k: (_ for _ in ()).throw(AssertionError("should not extract")),
+    )
+    monkeypatch.setattr(
+        pipeline,
+        "discover_contribution_issues",
+        lambda *a, **k: (_ for _ in ()).throw(
+            AssertionError("should not fetch issues")
+        ),
+    )
+
+    with pytest.raises(RepositoryNotFound):
+        pipeline.load_repository(
+            "https://github.com/example/repo", tmp_path, fetch_issues=True
+        )
+
+
 def test_budget_exhausted_issue_scan_keeps_partial_results(
     monkeypatch,
     tmp_path,

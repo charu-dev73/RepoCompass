@@ -332,6 +332,61 @@ def test_analyze_returns_not_found_for_missing_repository():
     assert payload == {"error": "Repository not found or not public"}
 
 
+def test_analyze_returns_not_found_for_private_repository():
+    def private_analyzer(url, workdir, fetch_issues=False):
+        raise RepositoryNotFound(
+            "example/repo not found, or it is not public"
+        )
+
+    app = create_app(analyzer=private_analyzer)
+    status, _, payload = call_api(
+        app,
+        "/analyze",
+        {"url": "https://github.com/example/private-repo"},
+    )
+
+    assert status == 404
+    assert payload == {"error": "Repository not found or not public"}
+    assert "private-repo" not in json.dumps(payload)
+
+
+def test_analyze_returns_not_found_for_private_repository_end_to_end():
+    import httpx
+
+    def fake_get(*args, **kwargs):
+        return httpx.Response(
+            200,
+            json={
+                "full_name": "example/private-repo",
+                "default_branch": "main",
+                "size": 100,
+                "language": "Python",
+                "private": True,
+            },
+        )
+
+    def fake_stream(*args, **kwargs):
+        raise AssertionError("zipball must not be requested")
+
+    app = create_app()
+    original_get = httpx.get
+    original_stream = httpx.stream
+    httpx.get = fake_get
+    httpx.stream = fake_stream
+    try:
+        status, _, payload = call_api(
+            app,
+            "/analyze",
+            {"url": "https://github.com/example/private-repo"},
+        )
+    finally:
+        httpx.get = original_get
+        httpx.stream = original_stream
+
+    assert status == 404
+    assert payload == {"error": "Repository not found or not public"}
+
+
 def test_analyze_maps_upstream_and_internal_errors():
     def failing_analyzer(url, workdir, fetch_issues=False):
         if url.endswith("/upstream"):

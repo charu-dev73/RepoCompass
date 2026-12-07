@@ -175,6 +175,22 @@ def get_repo_info(
             f"Unexpected GitHub metadata response for {owner}/{repo}"
         )
 
+    private = data.get("private")
+    if not isinstance(private, bool):
+        raise GitHubAPIError(
+            "Malformed GitHub response: 'private' must be a boolean"
+        )
+    if private is True:
+        raise RepositoryNotFound(
+            f"{owner}/{repo} not found, or it is not public"
+        )
+
+    visibility = data.get("visibility")
+    if visibility is not None and visibility != "public":
+        raise RepositoryNotFound(
+            f"{owner}/{repo} not found, or it is not public"
+        )
+
     language = data.get("language")
 
     if language is not None and not isinstance(language, str):
@@ -214,7 +230,7 @@ def download_repo_zip(
 ) -> Path:
     """Download the default branch of a repository as a zip into dest_dir."""
 
-    info = get_repo_info(owner, repo)
+    info = get_repo_info(owner, repo, timeout=timeout)
 
     if info["size_kb"] > MAX_REPO_SIZE_KB:
         raise RepositoryTooLarge(
