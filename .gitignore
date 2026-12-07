@@ -8,6 +8,8 @@ __pycache__/
 
 # Secrets
 .env
+*.key
+*.pem
 
 # OS / editor junk
 .DS_Store
@@ -19,3 +21,10 @@ build/
 
 # Frontend dependencies
 node_modules/
+
+debug_repos/
+
+benchmark/cache/
+
+# Private benchmark dataset (verbatim third-party issue text)
+benchmark/data/dataset.json
