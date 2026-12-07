@@ -1052,7 +1052,9 @@ def test_extract_repo_zip_rejects_empty_member_filename(
     destination = tmp_path / "extracted"
 
     with zipfile.ZipFile(zip_path, "w") as archive:
-        archive.writestr("", "malicious")
+        info = zipfile.ZipInfo("placeholder")
+        info.filename = ""
+        archive.writestr(info, "malicious")
 
     with pytest.raises(UnsafeArchiveError):
         extract_repo_zip(zip_path, destination)
