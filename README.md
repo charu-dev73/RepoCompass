@@ -4,6 +4,10 @@
 
 RepoCompass is a Python CLI and WSGI API for exploring unfamiliar public GitHub Python repositories. It helps developers and new contributors get oriented by analyzing repository structure and surfacing where to start reading and contributing.
 
+## Requirements
+
+- Python 3.10 or newer
+
 ## Quick try
 
 ```bash
@@ -17,37 +21,33 @@ python cli.py https://github.com/psf/requests
 
 ## Sample output
 
-Excerpt from a previous analysis of `pallets/flask` (not the full CLI output):
+Excerpt from an analysis of `pallets/flask` (not the full CLI output):
 
 ```text
-Repository: pallets/flask
-Python files discovered: 83
-Python files parsed: 83
-Documentation files discovered: 82
-Files with main guard: 1
-Files with parse errors: 0
-Skipped directories: 0
-Dependency graph nodes: 83
-Dependency graph edges: 176
-
 Detected entry points:
   - src/flask/__main__.py
   - src/flask/cli.py
-  - src/flask/app.py
-  - src/flask/sansio/app.py
+
+Secondary entry points:
+  - tests/test_apps/cliapp/app.py
 
 Suggested reading path:
   1. src/flask/__main__.py
+     Why: Detected application entry point
   2. src/flask/cli.py
+     Why: Detected application entry point
   3. src/flask/app.py
+     Why: Imported by src/flask/cli.py
   4. src/flask/sansio/app.py
+     Why: Dependency reached through src/flask/app.py
   5. src/flask/__init__.py
+     Why: Imported by src/flask/cli.py
   6. src/flask/globals.py
-  7. src/flask/helpers.py
-  8. src/flask/ctx.py
-
-Beginner-friendly contribution issues:
-  No matching open issues found.
+     Why: Imported by src/flask/cli.py
+  7. src/flask/ctx.py
+     Why: Dependency reached through src/flask/app.py
+  8. src/flask/templating.py
+     Why: Dependency reached through src/flask/app.py
 ```
 
 ## Core capabilities
@@ -132,7 +132,7 @@ Set `GITHUB_TOKEN` to use authenticated GitHub API access:
 export GITHUB_TOKEN="your_github_token"
 ```
 
-Authentication can improve API rate limits and reliability. Keep tokens private and never commit them to the repository.
+Authentication can improve API rate limits and reliability. Keep tokens private and never commit them to the repository. Private repositories are rejected, and any API deployment should use a token with no private-repo access (or no token).
 
 ## Project architecture
 
@@ -249,13 +249,17 @@ python -m pytest -p no:cacheprovider -q
 
 The tests cover repository fetching and extraction, source discovery, parsing, dependency resolution, graph construction, entry-point detection, reading paths, issue discovery, issue mapping, CLI behavior, and HTTP API behavior.
 
+## Benchmark
+
+See [`benchmark/README.md`](benchmark/README.md) for the issue-to-file evaluation harness and tests. Reported results are historical, and the dataset is not distributed.
+
 ## Limitations
 
 - Currently focuses on Python repositories.
 - Only the repository's default branch is analyzed.
 - Repository size is limited to 200 MB as reported by GitHub.
 - Downloaded ZIP archives are limited to 50 MB.
-- Repositories containing symbolic links are rejected for safety.
+- Symbolic links in repository archives are skipped during extraction; extraction through existing symbolic links is rejected for safety.
 - Skipped directories are identified by directory name.
 - Unauthenticated GitHub API requests are subject to rate limits.
 - Entry-point detection and issue-to-file mapping are heuristic and may not always identify the most relevant files.
@@ -267,4 +271,4 @@ The built-in `serve()` server is intended for local development. Use a productio
 
 ## License
 
-No license file is currently included in this repository.
+Released under the MIT License. See [`LICENSE`](LICENSE).
