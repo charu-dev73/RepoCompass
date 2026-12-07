@@ -1,0 +1,68 @@
+{
+  "rejected_candidates": [
+    {
+      "evidence_checked_on": "2026-11-24",
+      "id": "pydantic-pydantic-14291",
+      "issue_number": 14291,
+      "reason": "The closing PR changed only pydantic-core Rust sources and tests; no production Python file qualifies as ground truth.",
+      "repository": "pydantic/pydantic"
+    },
+    {
+      "evidence_checked_on": "2026-11-24",
+      "id": "pytest-dev-pytest-15201",
+      "issue_number": 15201,
+      "reason": "The closing PR changed four production Python files, exceeding the schema limit of three ground-truth files.",
+      "repository": "pytest-dev/pytest"
+    },
+    {
+      "evidence_checked_on": "2026-11-24",
+      "id": "pytest-dev-pytest-15190",
+      "issue_number": 15190,
+      "reason": "The linked PR changed only documentation configuration and tests; no production Python file was changed.",
+      "repository": "pytest-dev/pytest"
+    },
+    {
+      "evidence_checked_on": "2026-11-24",
+      "id": "pytest-dev-pytest-7627",
+      "issue_number": 7627,
+      "reason": "The candidate PR only says Refs #7623 and performs a documentation refactor; evidence does not support a direct fix for this issue.",
+      "repository": "pytest-dev/pytest"
+    },
+    {
+      "evidence_checked_on": "2026-11-24",
+      "id": "pallets-werkzeug-3272",
+      "issue_number": 3272,
+      "reason": "The linked PR changed only documentation; no production Python file was changed.",
+      "repository": "pallets/werkzeug"
+    },
+    {
+      "evidence_checked_on": "2026-11-24",
+      "id": "pallets-werkzeug-3245",
+      "issue_number": 3245,
+      "reason": "No PR body or timeline event linked the candidate PR to the issue.",
+      "repository": "pallets/werkzeug"
+    },
+    {
+      "evidence_checked_on": "2026-11-24",
+      "id": "encode-httpx-2788",
+      "issue_number": 2788,
+      "reason": "The candidate PR was only mentioned in an issue comment; it is not a merged closing PR for a closed issue.",
+      "repository": "encode/httpx"
+    },
+    {
+      "evidence_checked_on": "2026-11-24",
+      "id": "encode-httpx-2995",
+      "issue_number": 2995,
+      "reason": "The candidate link is a discussion rather than a closed issue with a merged closing PR.",
+      "repository": "encode/httpx"
+    },
+    {
+      "evidence_checked_on": "2026-11-24",
+      "id": "encode-httpx-3381",
+      "issue_number": 3381,
+      "reason": "The PR says Related issue #3381; evidence does not establish a closing relationship.",
+      "repository": "encode/httpx"
+    }
+  ],
+  "schema_version": 2
+}

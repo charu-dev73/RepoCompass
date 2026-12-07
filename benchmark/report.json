@@ -1,0 +1,1596 @@
+{
+  "dataset_schema_version": 2,
+  "issues": [
+    {
+      "answered": true,
+      "archive_key": "pallets__flask__85c5d93cbd049c4bd0679c36fd1ddcae8c37b642",
+      "base_commit": "85c5d93cbd049c4bd0679c36fd1ddcae8c37b642",
+      "baseline_answered": true,
+      "baseline_candidate_count": 3,
+      "baseline_candidate_paths": [
+        "tests/type_check/typing_app_decorators.py",
+        "examples/javascript/tests/test_js_example.py",
+        "src/flask/app.py"
+      ],
+      "baseline_hit": false,
+      "baseline_hit_at_1": false,
+      "baseline_hit_at_3": false,
+      "baseline_matched_files": [],
+      "baseline_relevant_candidate_count": 0,
+      "candidate_count": 3,
+      "candidate_paths": [
+        "tests/test_basic.py",
+        "tests/test_blueprints.py",
+        "src/flask/templating.py"
+      ],
+      "explicit_source_path_mentioned": false,
+      "ground_truth_counts": {
+        "documentation_files": 2,
+        "production_python_files": 2,
+        "test_only_files": 2,
+        "unrelated_files": 0
+      },
+      "ground_truth_size": 2,
+      "hit": false,
+      "hit_at_1": false,
+      "hit_at_3": false,
+      "id": "pallets-flask-5729",
+      "issue_number": 5729,
+      "matched_files": [],
+      "python_files_analyzed": 83,
+      "relevant_candidate_count": 0,
+      "repository_id": "pallets-flask"
+    },
+    {
+      "answered": true,
+      "archive_key": "pallets__flask__5addaf833b2e8c7a616f89dd8ad5a44b07d7c000",
+      "base_commit": "5addaf833b2e8c7a616f89dd8ad5a44b07d7c000",
+      "baseline_answered": true,
+      "baseline_candidate_count": 3,
+      "baseline_candidate_paths": [
+        "src/flask/sessions.py",
+        "tests/test_session_interface.py",
+        "examples/javascript/tests/test_js_example.py"
+      ],
+      "baseline_hit": false,
+      "baseline_hit_at_1": false,
+      "baseline_hit_at_3": false,
+      "baseline_matched_files": [],
+      "baseline_relevant_candidate_count": 0,
+      "candidate_count": 3,
+      "candidate_paths": [
+        "tests/test_basic.py",
+        "tests/test_session_interface.py",
+        "tests/test_blueprints.py"
+      ],
+      "explicit_source_path_mentioned": false,
+      "ground_truth_counts": {
+        "documentation_files": 1,
+        "production_python_files": 1,
+        "test_only_files": 1,
+        "unrelated_files": 0
+      },
+      "ground_truth_size": 1,
+      "hit": false,
+      "hit_at_1": false,
+      "hit_at_3": false,
+      "id": "pallets-flask-5786",
+      "issue_number": 5786,
+      "matched_files": [],
+      "python_files_analyzed": 83,
+      "relevant_candidate_count": 0,
+      "repository_id": "pallets-flask"
+    },
+    {
+      "answered": true,
+      "archive_key": "pallets__flask__d3b78fd18a8d9e224cb9ef58a23cec9b1ffc9ce9",
+      "base_commit": "d3b78fd18a8d9e224cb9ef58a23cec9b1ffc9ce9",
+      "baseline_answered": true,
+      "baseline_candidate_count": 3,
+      "baseline_candidate_paths": [
+        "examples/celery/src/task_app/views.py",
+        "examples/javascript/js_example/views.py",
+        "src/flask/config.py"
+      ],
+      "baseline_hit": false,
+      "baseline_hit_at_1": false,
+      "baseline_hit_at_3": false,
+      "baseline_matched_files": [],
+      "baseline_relevant_candidate_count": 0,
+      "candidate_count": 3,
+      "candidate_paths": [
+        "tests/test_basic.py",
+        "src/flask/views.py",
+        "tests/test_views.py"
+      ],
+      "explicit_source_path_mentioned": false,
+      "ground_truth_counts": {
+        "documentation_files": 2,
+        "production_python_files": 1,
+        "test_only_files": 4,
+        "unrelated_files": 0
+      },
+      "ground_truth_size": 1,
+      "hit": false,
+      "hit_at_1": false,
+      "hit_at_3": false,
+      "id": "pallets-flask-5916",
+      "issue_number": 5916,
+      "matched_files": [],
+      "python_files_analyzed": 83,
+      "relevant_candidate_count": 0,
+      "repository_id": "pallets-flask"
+    },
+    {
+      "answered": true,
+      "archive_key": "pallets__flask__514fc6b3e8402e4c646d5284e97a4f0ab50a7c4b",
+      "base_commit": "514fc6b3e8402e4c646d5284e97a4f0ab50a7c4b",
+      "baseline_answered": true,
+      "baseline_candidate_count": 3,
+      "baseline_candidate_paths": [
+        "src/flask/app.py",
+        "src/flask/config.py",
+        "src/flask/sansio/app.py"
+      ],
+      "baseline_hit": true,
+      "baseline_hit_at_1": true,
+      "baseline_hit_at_3": true,
+      "baseline_matched_files": [
+        "src/flask/app.py"
+      ],
+      "baseline_relevant_candidate_count": 1,
+      "candidate_count": 1,
+      "candidate_paths": [
+        "tests/test_testing.py"
+      ],
+      "explicit_source_path_mentioned": false,
+      "ground_truth_counts": {
+        "documentation_files": 0,
+        "production_python_files": 2,
+        "test_only_files": 2,
+        "unrelated_files": 0
+      },
+      "ground_truth_size": 2,
+      "hit": false,
+      "hit_at_1": false,
+      "hit_at_3": false,
+      "id": "pallets-flask-6093",
+      "issue_number": 6093,
+      "matched_files": [],
+      "python_files_analyzed": 83,
+      "relevant_candidate_count": 0,
+      "repository_id": "pallets-flask"
+    },
+    {
+      "answered": true,
+      "archive_key": "pallets__jinja__20be10e566a505cc47bdec5fa6ad56d5fbdfb4ae",
+      "base_commit": "20be10e566a505cc47bdec5fa6ad56d5fbdfb4ae",
+      "baseline_answered": true,
+      "baseline_candidate_count": 3,
+      "baseline_candidate_paths": [
+        "tests/test_async_filters.py",
+        "examples/basic/test_filter_and_linestatements.py",
+        "examples/basic/test_loop_filter.py"
+      ],
+      "baseline_hit": false,
+      "baseline_hit_at_1": false,
+      "baseline_hit_at_3": false,
+      "baseline_matched_files": [],
+      "baseline_relevant_candidate_count": 0,
+      "candidate_count": 3,
+      "candidate_paths": [
+        "tests/test_async_filters.py",
+        "src/jinja2/filters.py",
+        "tests/test_nativetypes.py"
+      ],
+      "explicit_source_path_mentioned": true,
+      "ground_truth_counts": {
+        "documentation_files": 1,
+        "production_python_files": 1,
+        "test_only_files": 1,
+        "unrelated_files": 0
+      },
+      "ground_truth_size": 1,
+      "hit": true,
+      "hit_at_1": false,
+      "hit_at_3": true,
+      "id": "pallets-jinja-1921",
+      "issue_number": 1921,
+      "matched_files": [
+        "src/jinja2/filters.py"
+      ],
+      "python_files_analyzed": 60,
+      "relevant_candidate_count": 1,
+      "repository_id": "pallets-jinja"
+    },
+    {
+      "answered": true,
+      "archive_key": "pallets__jinja__39d9ffff1f33a5e5141af655857f9dbe6b6df03d",
+      "base_commit": "39d9ffff1f33a5e5141af655857f9dbe6b6df03d",
+      "baseline_answered": true,
+      "baseline_candidate_count": 3,
+      "baseline_candidate_paths": [
+        "src/jinja2/defaults.py",
+        "src/jinja2/environment.py",
+        "src/jinja2/runtime.py"
+      ],
+      "baseline_hit": true,
+      "baseline_hit_at_1": false,
+      "baseline_hit_at_3": true,
+      "baseline_matched_files": [
+        "src/jinja2/runtime.py"
+      ],
+      "baseline_relevant_candidate_count": 1,
+      "candidate_count": 3,
+      "candidate_paths": [
+        "src/jinja2/runtime.py",
+        "src/jinja2/utils.py",
+        "src/jinja2/exceptions.py"
+      ],
+      "explicit_source_path_mentioned": true,
+      "ground_truth_counts": {
+        "documentation_files": 1,
+        "production_python_files": 1,
+        "test_only_files": 2,
+        "unrelated_files": 0
+      },
+      "ground_truth_size": 1,
+      "hit": true,
+      "hit_at_1": true,
+      "hit_at_3": true,
+      "id": "pallets-jinja-2025",
+      "issue_number": 2025,
+      "matched_files": [
+        "src/jinja2/runtime.py"
+      ],
+      "python_files_analyzed": 60,
+      "relevant_candidate_count": 1,
+      "repository_id": "pallets-jinja"
+    },
+    {
+      "answered": true,
+      "archive_key": "pallets__jinja__ba8847a466d0f3ad622502f86e819737a4b9fdc7",
+      "base_commit": "ba8847a466d0f3ad622502f86e819737a4b9fdc7",
+      "baseline_answered": true,
+      "baseline_candidate_count": 3,
+      "baseline_candidate_paths": [
+        "src/jinja2/async_utils.py",
+        "src/jinja2/utils.py",
+        "tests/test_pickle.py"
+      ],
+      "baseline_hit": true,
+      "baseline_hit_at_1": false,
+      "baseline_hit_at_3": true,
+      "baseline_matched_files": [
+        "src/jinja2/utils.py"
+      ],
+      "baseline_relevant_candidate_count": 1,
+      "candidate_count": 3,
+      "candidate_paths": [
+        "src/jinja2/utils.py",
+        "src/jinja2/async_utils.py",
+        "tests/test_utils.py"
+      ],
+      "explicit_source_path_mentioned": false,
+      "ground_truth_counts": {
+        "documentation_files": 1,
+        "production_python_files": 1,
+        "test_only_files": 1,
+        "unrelated_files": 0
+      },
+      "ground_truth_size": 1,
+      "hit": true,
+      "hit_at_1": true,
+      "hit_at_3": true,
+      "id": "pallets-jinja-2027",
+      "issue_number": 2027,
+      "matched_files": [
+        "src/jinja2/utils.py"
+      ],
+      "python_files_analyzed": 60,
+      "relevant_candidate_count": 1,
+      "repository_id": "pallets-jinja"
+    },
+    {
+      "answered": true,
+      "archive_key": "pallets__jinja__1dc04bccf9384cced4262d7ca7157638b0ebd970",
+      "base_commit": "1dc04bccf9384cced4262d7ca7157638b0ebd970",
+      "baseline_answered": true,
+      "baseline_candidate_count": 3,
+      "baseline_candidate_paths": [
+        "src/jinja2/environment.py",
+        "src/jinja2/defaults.py",
+        "src/jinja2/sandbox.py"
+      ],
+      "baseline_hit": true,
+      "baseline_hit_at_1": false,
+      "baseline_hit_at_3": true,
+      "baseline_matched_files": [
+        "src/jinja2/sandbox.py"
+      ],
+      "baseline_relevant_candidate_count": 1,
+      "candidate_count": 3,
+      "candidate_paths": [
+        "src/jinja2/sandbox.py",
+        "src/jinja2/environment.py",
+        "src/jinja2/utils.py"
+      ],
+      "explicit_source_path_mentioned": false,
+      "ground_truth_counts": {
+        "documentation_files": 1,
+        "production_python_files": 1,
+        "test_only_files": 1,
+        "unrelated_files": 0
+      },
+      "ground_truth_size": 1,
+      "hit": true,
+      "hit_at_1": true,
+      "hit_at_3": true,
+      "id": "pallets-jinja-2032",
+      "issue_number": 2032,
+      "matched_files": [
+        "src/jinja2/sandbox.py"
+      ],
+      "python_files_analyzed": 60,
+      "relevant_candidate_count": 1,
+      "repository_id": "pallets-jinja"
+    },
+    {
+      "answered": true,
+      "archive_key": "pallets__werkzeug__c3e4a23fe5c38a5aa48b03ef4a256ed9e439ccb6",
+      "base_commit": "c3e4a23fe5c38a5aa48b03ef4a256ed9e439ccb6",
+      "baseline_answered": true,
+      "baseline_candidate_count": 3,
+      "baseline_candidate_paths": [
+        "examples/partial/complex_routing.py",
+        "src/werkzeug/_reloader.py",
+        "src/werkzeug/datastructures/file_storage.py"
+      ],
+      "baseline_hit": true,
+      "baseline_hit_at_1": false,
+      "baseline_hit_at_3": true,
+      "baseline_matched_files": [
+        "src/werkzeug/_reloader.py"
+      ],
+      "baseline_relevant_candidate_count": 1,
+      "candidate_count": 3,
+      "candidate_paths": [
+        "tests/test_serving.py",
+        "src/werkzeug/_reloader.py",
+        "tests/test_send_file.py"
+      ],
+      "explicit_source_path_mentioned": true,
+      "ground_truth_counts": {
+        "documentation_files": 0,
+        "production_python_files": 1,
+        "test_only_files": 1,
+        "unrelated_files": 0
+      },
+      "ground_truth_size": 1,
+      "hit": true,
+      "hit_at_1": false,
+      "hit_at_3": true,
+      "id": "pallets-werkzeug-3090",
+      "issue_number": 3090,
+      "matched_files": [
+        "src/werkzeug/_reloader.py"
+      ],
+      "python_files_analyzed": 138,
+      "relevant_candidate_count": 1,
+      "repository_id": "pallets-werkzeug"
+    },
+    {
+      "answered": true,
+      "archive_key": "pallets__werkzeug__bf7529e62685e0b87350481703ddae5b6351072d",
+      "base_commit": "bf7529e62685e0b87350481703ddae5b6351072d",
+      "baseline_answered": true,
+      "baseline_candidate_count": 3,
+      "baseline_candidate_paths": [
+        "src/werkzeug/routing/rules.py",
+        "src/werkzeug/middleware/shared_data.py",
+        "tests/middleware/test_shared_data.py"
+      ],
+      "baseline_hit": true,
+      "baseline_hit_at_1": true,
+      "baseline_hit_at_3": true,
+      "baseline_matched_files": [
+        "src/werkzeug/routing/rules.py"
+      ],
+      "baseline_relevant_candidate_count": 1,
+      "candidate_count": 3,
+      "candidate_paths": [
+        "src/werkzeug/routing/rules.py",
+        "src/werkzeug/routing/exceptions.py",
+        "tests/test_routing.py"
+      ],
+      "explicit_source_path_mentioned": false,
+      "ground_truth_counts": {
+        "documentation_files": 1,
+        "production_python_files": 3,
+        "test_only_files": 1,
+        "unrelated_files": 0
+      },
+      "ground_truth_size": 3,
+      "hit": true,
+      "hit_at_1": true,
+      "hit_at_3": true,
+      "id": "pallets-werkzeug-3105",
+      "issue_number": 3105,
+      "matched_files": [
+        "src/werkzeug/routing/exceptions.py",
+        "src/werkzeug/routing/rules.py"
+      ],
+      "python_files_analyzed": 138,
+      "relevant_candidate_count": 2,
+      "repository_id": "pallets-werkzeug"
+    },
+    {
+      "answered": true,
+      "archive_key": "pallets__werkzeug__b913d68db5898c8f3def3c09a653aaf95abe38e5",
+      "base_commit": "b913d68db5898c8f3def3c09a653aaf95abe38e5",
+      "baseline_answered": true,
+      "baseline_candidate_count": 3,
+      "baseline_candidate_paths": [
+        "src/werkzeug/routing/rules.py",
+        "examples/i18nurls/urls.py",
+        "examples/partial/complex_routing.py"
+      ],
+      "baseline_hit": true,
+      "baseline_hit_at_1": true,
+      "baseline_hit_at_3": true,
+      "baseline_matched_files": [
+        "src/werkzeug/routing/rules.py"
+      ],
+      "baseline_relevant_candidate_count": 1,
+      "candidate_count": 3,
+      "candidate_paths": [
+        "tests/test_routing.py",
+        "src/werkzeug/routing/rules.py",
+        "tests/test_urls.py"
+      ],
+      "explicit_source_path_mentioned": true,
+      "ground_truth_counts": {
+        "documentation_files": 1,
+        "production_python_files": 2,
+        "test_only_files": 1,
+        "unrelated_files": 0
+      },
+      "ground_truth_size": 2,
+      "hit": true,
+      "hit_at_1": false,
+      "hit_at_3": true,
+      "id": "pallets-werkzeug-3121",
+      "issue_number": 3121,
+      "matched_files": [
+        "src/werkzeug/routing/rules.py"
+      ],
+      "python_files_analyzed": 138,
+      "relevant_candidate_count": 1,
+      "repository_id": "pallets-werkzeug"
+    },
+    {
+      "answered": true,
+      "archive_key": "pallets__werkzeug__a2bf38cf9c9501cc64fb324f5229543023c527bb",
+      "base_commit": "a2bf38cf9c9501cc64fb324f5229543023c527bb",
+      "baseline_answered": true,
+      "baseline_candidate_count": 3,
+      "baseline_candidate_paths": [
+        "src/werkzeug/datastructures/accept.py",
+        "src/werkzeug/routing/converters.py",
+        "examples/webpylike/example.py"
+      ],
+      "baseline_hit": true,
+      "baseline_hit_at_1": false,
+      "baseline_hit_at_3": true,
+      "baseline_matched_files": [
+        "src/werkzeug/routing/converters.py"
+      ],
+      "baseline_relevant_candidate_count": 1,
+      "candidate_count": 3,
+      "candidate_paths": [
+        "src/werkzeug/routing/converters.py",
+        "src/werkzeug/_internal.py",
+        "src/werkzeug/datastructures/accept.py"
+      ],
+      "explicit_source_path_mentioned": false,
+      "ground_truth_counts": {
+        "documentation_files": 1,
+        "production_python_files": 2,
+        "test_only_files": 1,
+        "unrelated_files": 0
+      },
+      "ground_truth_size": 2,
+      "hit": true,
+      "hit_at_1": true,
+      "hit_at_3": true,
+      "id": "pallets-werkzeug-3237",
+      "issue_number": 3237,
+      "matched_files": [
+        "src/werkzeug/routing/converters.py"
+      ],
+      "python_files_analyzed": 138,
+      "relevant_candidate_count": 1,
+      "repository_id": "pallets-werkzeug"
+    },
+    {
+      "answered": true,
+      "archive_key": "pallets__werkzeug__ef518e429b67a91a307de37a1845c93110180371",
+      "base_commit": "ef518e429b67a91a307de37a1845c93110180371",
+      "baseline_answered": true,
+      "baseline_candidate_count": 3,
+      "baseline_candidate_paths": [
+        "src/werkzeug/routing/converters.py",
+        "examples/i18nurls/urls.py",
+        "src/werkzeug/datastructures/accept.py"
+      ],
+      "baseline_hit": true,
+      "baseline_hit_at_1": true,
+      "baseline_hit_at_3": true,
+      "baseline_matched_files": [
+        "src/werkzeug/routing/converters.py"
+      ],
+      "baseline_relevant_candidate_count": 1,
+      "candidate_count": 3,
+      "candidate_paths": [
+        "src/werkzeug/routing/converters.py",
+        "tests/test_routing.py",
+        "tests/test_http.py"
+      ],
+      "explicit_source_path_mentioned": false,
+      "ground_truth_counts": {
+        "documentation_files": 1,
+        "production_python_files": 1,
+        "test_only_files": 1,
+        "unrelated_files": 0
+      },
+      "ground_truth_size": 1,
+      "hit": true,
+      "hit_at_1": true,
+      "hit_at_3": true,
+      "id": "pallets-werkzeug-3242",
+      "issue_number": 3242,
+      "matched_files": [
+        "src/werkzeug/routing/converters.py"
+      ],
+      "python_files_analyzed": 138,
+      "relevant_candidate_count": 1,
+      "repository_id": "pallets-werkzeug"
+    },
+    {
+      "answered": true,
+      "archive_key": "psf__requests__6360477c52303c9445b45fa8744b02d05a2f0905",
+      "base_commit": "6360477c52303c9445b45fa8744b02d05a2f0905",
+      "baseline_answered": true,
+      "baseline_candidate_count": 3,
+      "baseline_candidate_paths": [
+        "tests/test_requests.py",
+        "src/requests/__version__.py",
+        "src/requests/help.py"
+      ],
+      "baseline_hit": false,
+      "baseline_hit_at_1": false,
+      "baseline_hit_at_3": false,
+      "baseline_matched_files": [],
+      "baseline_relevant_candidate_count": 0,
+      "candidate_count": 3,
+      "candidate_paths": [
+        "src/requests/help.py",
+        "src/requests/__init__.py",
+        "src/requests/status_codes.py"
+      ],
+      "explicit_source_path_mentioned": false,
+      "ground_truth_counts": {
+        "documentation_files": 0,
+        "production_python_files": 1,
+        "test_only_files": 1,
+        "unrelated_files": 0
+      },
+      "ground_truth_size": 1,
+      "hit": false,
+      "hit_at_1": false,
+      "hit_at_3": false,
+      "id": "psf-requests-6711",
+      "issue_number": 6711,
+      "matched_files": [],
+      "python_files_analyzed": 36,
+      "relevant_candidate_count": 0,
+      "repository_id": "psf-requests"
+    },
+    {
+      "answered": true,
+      "archive_key": "psf__requests__5f3ff9b9e4d3d44960467e7877e06e9efa22f20b",
+      "base_commit": "5f3ff9b9e4d3d44960467e7877e06e9efa22f20b",
+      "baseline_answered": true,
+      "baseline_candidate_count": 3,
+      "baseline_candidate_paths": [
+        "src/requests/__version__.py",
+        "src/requests/__init__.py",
+        "tests/__init__.py"
+      ],
+      "baseline_hit": true,
+      "baseline_hit_at_1": false,
+      "baseline_hit_at_3": true,
+      "baseline_matched_files": [
+        "src/requests/__init__.py"
+      ],
+      "baseline_relevant_candidate_count": 1,
+      "candidate_count": 3,
+      "candidate_paths": [
+        "src/requests/__version__.py",
+        "src/requests/__init__.py",
+        "src/requests/adapters.py"
+      ],
+      "explicit_source_path_mentioned": true,
+      "ground_truth_counts": {
+        "documentation_files": 0,
+        "production_python_files": 1,
+        "test_only_files": 0,
+        "unrelated_files": 0
+      },
+      "ground_truth_size": 1,
+      "hit": true,
+      "hit_at_1": false,
+      "hit_at_3": true,
+      "id": "psf-requests-7375",
+      "issue_number": 7375,
+      "matched_files": [
+        "src/requests/__init__.py"
+      ],
+      "python_files_analyzed": 36,
+      "relevant_candidate_count": 1,
+      "repository_id": "psf-requests"
+    },
+    {
+      "answered": true,
+      "archive_key": "psf__requests__0b401c76b6e80a4eecf3c690085b2553f6e261ca",
+      "base_commit": "0b401c76b6e80a4eecf3c690085b2553f6e261ca",
+      "baseline_answered": true,
+      "baseline_candidate_count": 3,
+      "baseline_candidate_paths": [
+        "src/requests/__version__.py",
+        "src/requests/api.py",
+        "src/requests/exceptions.py"
+      ],
+      "baseline_hit": false,
+      "baseline_hit_at_1": false,
+      "baseline_hit_at_3": false,
+      "baseline_matched_files": [],
+      "baseline_relevant_candidate_count": 0,
+      "candidate_count": 3,
+      "candidate_paths": [
+        "tests/test_utils.py",
+        "src/requests/compat.py",
+        "tests/test_help.py"
+      ],
+      "explicit_source_path_mentioned": false,
+      "ground_truth_counts": {
+        "documentation_files": 0,
+        "production_python_files": 1,
+        "test_only_files": 1,
+        "unrelated_files": 0
+      },
+      "ground_truth_size": 1,
+      "hit": false,
+      "hit_at_1": false,
+      "hit_at_3": false,
+      "id": "psf-requests-7432",
+      "issue_number": 7432,
+      "matched_files": [],
+      "python_files_analyzed": 37,
+      "relevant_candidate_count": 0,
+      "repository_id": "psf-requests"
+    },
+    {
+      "answered": true,
+      "archive_key": "pydantic__pydantic__a26d95b78ab9c6e076464fe33386e3de06e8c111",
+      "base_commit": "a26d95b78ab9c6e076464fe33386e3de06e8c111",
+      "baseline_answered": true,
+      "baseline_candidate_count": 3,
+      "baseline_candidate_paths": [
+        "tests/mypy/modules/plugin_fail_baseConfig.py",
+        "tests/mypy/outputs/mypy-plugin-strict_ini/plugin_fail_baseConfig.py",
+        "tests/mypy/outputs/mypy-plugin_ini/plugin_fail_baseConfig.py"
+      ],
+      "baseline_hit": false,
+      "baseline_hit_at_1": false,
+      "baseline_hit_at_3": false,
+      "baseline_matched_files": [],
+      "baseline_relevant_candidate_count": 0,
+      "candidate_count": 3,
+      "candidate_paths": [
+        "pydantic/v1/main.py",
+        "pydantic/main.py",
+        "pydantic-core/python/pydantic_core/core_schema.py"
+      ],
+      "explicit_source_path_mentioned": false,
+      "ground_truth_counts": {
+        "documentation_files": 0,
+        "production_python_files": 1,
+        "test_only_files": 1,
+        "unrelated_files": 0
+      },
+      "ground_truth_size": 1,
+      "hit": false,
+      "hit_at_1": false,
+      "hit_at_3": false,
+      "id": "pydantic-pydantic-11454",
+      "issue_number": 11454,
+      "matched_files": [],
+      "python_files_analyzed": 453,
+      "relevant_candidate_count": 0,
+      "repository_id": "pydantic-pydantic"
+    },
+    {
+      "answered": true,
+      "archive_key": "pydantic__pydantic__2483fc1cda169e3ed3c8b10ffdd9f724b63247c7",
+      "base_commit": "2483fc1cda169e3ed3c8b10ffdd9f724b63247c7",
+      "baseline_answered": true,
+      "baseline_candidate_count": 3,
+      "baseline_candidate_paths": [
+        "pydantic-core/tests/validators/test_model_fields.py",
+        "tests/mypy/modules/import_cycle_base.py",
+        "tests/typechecking/base_model.py"
+      ],
+      "baseline_hit": false,
+      "baseline_hit_at_1": false,
+      "baseline_hit_at_3": false,
+      "baseline_matched_files": [],
+      "baseline_relevant_candidate_count": 0,
+      "candidate_count": 3,
+      "candidate_paths": [
+        "tests/test_main.py",
+        "pydantic/v1/utils.py",
+        "pydantic-core/python/pydantic_core/core_schema.py"
+      ],
+      "explicit_source_path_mentioned": false,
+      "ground_truth_counts": {
+        "documentation_files": 0,
+        "production_python_files": 2,
+        "test_only_files": 2,
+        "unrelated_files": 0
+      },
+      "ground_truth_size": 2,
+      "hit": false,
+      "hit_at_1": false,
+      "hit_at_3": false,
+      "id": "pydantic-pydantic-14093",
+      "issue_number": 14093,
+      "matched_files": [],
+      "python_files_analyzed": 462,
+      "relevant_candidate_count": 0,
+      "repository_id": "pydantic-pydantic"
+    },
+    {
+      "answered": true,
+      "archive_key": "pydantic__pydantic__e72ae52652095f46e3abbeb184105a9382ae394c",
+      "base_commit": "e72ae52652095f46e3abbeb184105a9382ae394c",
+      "baseline_answered": true,
+      "baseline_candidate_count": 3,
+      "baseline_candidate_paths": [
+        "pydantic-core/tests/validators/test_model_fields.py",
+        "tests/benchmarks/corpus/anthropic/anthropic/types/beta/beta_text_editor_code_execution_tool_result_error.py",
+        "tests/benchmarks/corpus/anthropic/anthropic/types/beta/sessions/beta_managed_agents_model_rate_limited_error.py"
+      ],
+      "baseline_hit": false,
+      "baseline_hit_at_1": false,
+      "baseline_hit_at_3": false,
+      "baseline_matched_files": [],
+      "baseline_relevant_candidate_count": 0,
+      "candidate_count": 3,
+      "candidate_paths": [
+        "tests/test_json_schema.py",
+        "pydantic/types.py",
+        "tests/benchmarks/corpus/google-genai/google/genai/types.py"
+      ],
+      "explicit_source_path_mentioned": false,
+      "ground_truth_counts": {
+        "documentation_files": 0,
+        "production_python_files": 1,
+        "test_only_files": 1,
+        "unrelated_files": 0
+      },
+      "ground_truth_size": 1,
+      "hit": true,
+      "hit_at_1": false,
+      "hit_at_3": true,
+      "id": "pydantic-pydantic-14297",
+      "issue_number": 14297,
+      "matched_files": [
+        "pydantic/types.py"
+      ],
+      "python_files_analyzed": 3157,
+      "relevant_candidate_count": 1,
+      "repository_id": "pydantic-pydantic"
+    },
+    {
+      "answered": true,
+      "archive_key": "pydantic__pydantic__fbd35416d17eae59806f003f7c2017aed131a248",
+      "base_commit": "fbd35416d17eae59806f003f7c2017aed131a248",
+      "baseline_answered": true,
+      "baseline_candidate_count": 3,
+      "baseline_candidate_paths": [
+        "tests/benchmarks/corpus/anthropic/anthropic/types/beta/beta_managed_agents_file_not_found_deployment_paused_reason_error.py",
+        "tests/benchmarks/corpus/anthropic/anthropic/types/beta/beta_managed_agents_file_not_found_run_error.py",
+        "tests/benchmarks/corpus/anthropic/anthropic/types/beta/beta_text_editor_code_execution_tool_result_error.py"
+      ],
+      "baseline_hit": false,
+      "baseline_hit_at_1": false,
+      "baseline_hit_at_3": false,
+      "baseline_matched_files": [],
+      "baseline_relevant_candidate_count": 0,
+      "candidate_count": 3,
+      "candidate_paths": [
+        "pydantic-core/python/pydantic_core/core_schema.py",
+        "tests/test_json_schema.py",
+        "pydantic/_internal/_generics.py"
+      ],
+      "explicit_source_path_mentioned": true,
+      "ground_truth_counts": {
+        "documentation_files": 0,
+        "production_python_files": 1,
+        "test_only_files": 1,
+        "unrelated_files": 0
+      },
+      "ground_truth_size": 1,
+      "hit": true,
+      "hit_at_1": false,
+      "hit_at_3": true,
+      "id": "pydantic-pydantic-14310",
+      "issue_number": 14310,
+      "matched_files": [
+        "pydantic/_internal/_generics.py"
+      ],
+      "python_files_analyzed": 3157,
+      "relevant_candidate_count": 1,
+      "repository_id": "pydantic-pydantic"
+    },
+    {
+      "answered": true,
+      "archive_key": "pytest-dev__pytest__a7b2446ee41a7298d3a0bc22c52f3b8bacae1566",
+      "base_commit": "a7b2446ee41a7298d3a0bc22c52f3b8bacae1566",
+      "baseline_answered": true,
+      "baseline_candidate_count": 3,
+      "baseline_candidate_paths": [
+        "src/_pytest/approx.py",
+        "testing/plugins_integration/pytest_anyio_integration.py",
+        "testing/plugins_integration/pytest_asyncio_integration.py"
+      ],
+      "baseline_hit": true,
+      "baseline_hit_at_1": true,
+      "baseline_hit_at_3": true,
+      "baseline_matched_files": [
+        "src/_pytest/approx.py"
+      ],
+      "baseline_relevant_candidate_count": 1,
+      "candidate_count": 3,
+      "candidate_paths": [
+        "src/_pytest/approx.py",
+        "src/_pytest/warning_types.py",
+        "testing/test_config.py"
+      ],
+      "explicit_source_path_mentioned": true,
+      "ground_truth_counts": {
+        "documentation_files": 1,
+        "production_python_files": 1,
+        "test_only_files": 1,
+        "unrelated_files": 1
+      },
+      "ground_truth_size": 1,
+      "hit": true,
+      "hit_at_1": true,
+      "hit_at_3": true,
+      "id": "pytest-dev-pytest-15284",
+      "issue_number": 15284,
+      "matched_files": [
+        "src/_pytest/approx.py"
+      ],
+      "python_files_analyzed": 274,
+      "relevant_candidate_count": 1,
+      "repository_id": "pytest-dev-pytest"
+    },
+    {
+      "answered": true,
+      "archive_key": "pytest-dev__pytest__08017d9ada4c72a7b6a78f7873c238070e24c982",
+      "base_commit": "08017d9ada4c72a7b6a78f7873c238070e24c982",
+      "baseline_answered": true,
+      "baseline_candidate_count": 3,
+      "baseline_candidate_paths": [
+        "testing/example_scripts/dataclasses/test_compare_dataclasses_field_comparison_off.py",
+        "testing/test_python_path.py",
+        "src/_pytest/_py/error.py"
+      ],
+      "baseline_hit": false,
+      "baseline_hit_at_1": false,
+      "baseline_hit_at_3": false,
+      "baseline_matched_files": [],
+      "baseline_relevant_candidate_count": 0,
+      "candidate_count": 3,
+      "candidate_paths": [
+        "src/_pytest/nodeid.py",
+        "testing/test_pathlib.py",
+        "testing/test_junitxml.py"
+      ],
+      "explicit_source_path_mentioned": true,
+      "ground_truth_counts": {
+        "documentation_files": 1,
+        "production_python_files": 1,
+        "test_only_files": 1,
+        "unrelated_files": 1
+      },
+      "ground_truth_size": 1,
+      "hit": true,
+      "hit_at_1": true,
+      "hit_at_3": true,
+      "id": "pytest-dev-pytest-15337",
+      "issue_number": 15337,
+      "matched_files": [
+        "src/_pytest/nodeid.py"
+      ],
+      "python_files_analyzed": 274,
+      "relevant_candidate_count": 1,
+      "repository_id": "pytest-dev-pytest"
+    },
+    {
+      "answered": true,
+      "archive_key": "pytest-dev__pytest__1b6f4419c6fe9371a8d8c52c12ed0a1577c2504a",
+      "base_commit": "1b6f4419c6fe9371a8d8c52c12ed0a1577c2504a",
+      "baseline_answered": true,
+      "baseline_candidate_count": 3,
+      "baseline_candidate_paths": [
+        "scripts/generate-gh-release-notes.py",
+        "testing/example_scripts/marks/marks_considered_keywords/test_marks_as_keywords.py",
+        "bench/skip.py"
+      ],
+      "baseline_hit": false,
+      "baseline_hit_at_1": false,
+      "baseline_hit_at_3": false,
+      "baseline_matched_files": [],
+      "baseline_relevant_candidate_count": 0,
+      "candidate_count": 3,
+      "candidate_paths": [
+        "testing/test_config.py",
+        "testing/test_mark_expression.py",
+        "testing/logging/test_reporting.py"
+      ],
+      "explicit_source_path_mentioned": false,
+      "ground_truth_counts": {
+        "documentation_files": 0,
+        "production_python_files": 1,
+        "test_only_files": 1,
+        "unrelated_files": 0
+      },
+      "ground_truth_size": 1,
+      "hit": false,
+      "hit_at_1": false,
+      "hit_at_3": false,
+      "id": "pytest-dev-pytest-15366",
+      "issue_number": 15366,
+      "matched_files": [],
+      "python_files_analyzed": 274,
+      "relevant_candidate_count": 0,
+      "repository_id": "pytest-dev-pytest"
+    },
+    {
+      "answered": true,
+      "archive_key": "urllib3__urllib3__9f1b31d7daab252962d3400f64c3574c0ccb122f",
+      "base_commit": "9f1b31d7daab252962d3400f64c3574c0ccb122f",
+      "baseline_answered": true,
+      "baseline_candidate_count": 2,
+      "baseline_candidate_paths": [
+        "test/test_queue_monkeypatch.py",
+        "test/with_dummyserver/test_https.py"
+      ],
+      "baseline_hit": false,
+      "baseline_hit_at_1": false,
+      "baseline_hit_at_3": false,
+      "baseline_matched_files": [],
+      "baseline_relevant_candidate_count": 0,
+      "candidate_count": 3,
+      "candidate_paths": [
+        "src/urllib3/response.py",
+        "test/test_queue_monkeypatch.py",
+        "test/test_response.py"
+      ],
+      "explicit_source_path_mentioned": false,
+      "ground_truth_counts": {
+        "documentation_files": 1,
+        "production_python_files": 1,
+        "test_only_files": 1,
+        "unrelated_files": 0
+      },
+      "ground_truth_size": 1,
+      "hit": false,
+      "hit_at_1": false,
+      "hit_at_3": false,
+      "id": "urllib3-urllib3-3289",
+      "issue_number": 3289,
+      "matched_files": [],
+      "python_files_analyzed": 81,
+      "relevant_candidate_count": 0,
+      "repository_id": "urllib3-urllib3"
+    },
+    {
+      "answered": true,
+      "archive_key": "urllib3__urllib3__bcf84e6815f623521e1ffe3e6ab0224d778929c0",
+      "base_commit": "bcf84e6815f623521e1ffe3e6ab0224d778929c0",
+      "baseline_answered": true,
+      "baseline_candidate_count": 3,
+      "baseline_candidate_paths": [
+        "src/urllib3/_base_connection.py",
+        "src/urllib3/http2/probe.py",
+        "test/test_http2_connection.py"
+      ],
+      "baseline_hit": true,
+      "baseline_hit_at_1": false,
+      "baseline_hit_at_3": true,
+      "baseline_matched_files": [
+        "src/urllib3/http2/probe.py"
+      ],
+      "baseline_relevant_candidate_count": 1,
+      "candidate_count": 3,
+      "candidate_paths": [
+        "src/urllib3/http2/probe.py",
+        "test/contrib/emscripten/test_emscripten.py",
+        "test/conftest.py"
+      ],
+      "explicit_source_path_mentioned": false,
+      "ground_truth_counts": {
+        "documentation_files": 1,
+        "production_python_files": 1,
+        "test_only_files": 1,
+        "unrelated_files": 0
+      },
+      "ground_truth_size": 1,
+      "hit": true,
+      "hit_at_1": true,
+      "hit_at_3": true,
+      "id": "urllib3-urllib3-5206",
+      "issue_number": 5206,
+      "matched_files": [
+        "src/urllib3/http2/probe.py"
+      ],
+      "python_files_analyzed": 81,
+      "relevant_candidate_count": 1,
+      "repository_id": "urllib3-urllib3"
+    },
+    {
+      "answered": true,
+      "archive_key": "urllib3__urllib3__7a802a49bb7880624b5fa0053dd7cc77b94966c2",
+      "base_commit": "7a802a49bb7880624b5fa0053dd7cc77b94966c2",
+      "baseline_answered": true,
+      "baseline_candidate_count": 3,
+      "baseline_candidate_paths": [
+        "src/urllib3/_base_connection.py",
+        "src/urllib3/connection.py",
+        "src/urllib3/contrib/emscripten/connection.py"
+      ],
+      "baseline_hit": false,
+      "baseline_hit_at_1": false,
+      "baseline_hit_at_3": false,
+      "baseline_matched_files": [],
+      "baseline_relevant_candidate_count": 0,
+      "candidate_count": 3,
+      "candidate_paths": [
+        "src/urllib3/util/ssl_.py",
+        "src/urllib3/exceptions.py",
+        "test/contrib/emscripten/test_emscripten.py"
+      ],
+      "explicit_source_path_mentioned": true,
+      "ground_truth_counts": {
+        "documentation_files": 1,
+        "production_python_files": 1,
+        "test_only_files": 1,
+        "unrelated_files": 0
+      },
+      "ground_truth_size": 1,
+      "hit": true,
+      "hit_at_1": true,
+      "hit_at_3": true,
+      "id": "urllib3-urllib3-5211",
+      "issue_number": 5211,
+      "matched_files": [
+        "src/urllib3/util/ssl_.py"
+      ],
+      "python_files_analyzed": 81,
+      "relevant_candidate_count": 1,
+      "repository_id": "urllib3-urllib3"
+    },
+    {
+      "answered": true,
+      "archive_key": "urllib3__urllib3__5feb993421a48a508bc70c78e745337cc6415265",
+      "base_commit": "5feb993421a48a508bc70c78e745337cc6415265",
+      "baseline_answered": true,
+      "baseline_candidate_count": 3,
+      "baseline_candidate_paths": [
+        "src/urllib3/_request_methods.py",
+        "src/urllib3/contrib/emscripten/request.py",
+        "src/urllib3/util/request.py"
+      ],
+      "baseline_hit": false,
+      "baseline_hit_at_1": false,
+      "baseline_hit_at_3": false,
+      "baseline_matched_files": [],
+      "baseline_relevant_candidate_count": 0,
+      "candidate_count": 3,
+      "candidate_paths": [
+        "src/urllib3/poolmanager.py",
+        "test/contrib/emscripten/test_emscripten.py",
+        "test/with_dummyserver/test_connection.py"
+      ],
+      "explicit_source_path_mentioned": true,
+      "ground_truth_counts": {
+        "documentation_files": 1,
+        "production_python_files": 1,
+        "test_only_files": 1,
+        "unrelated_files": 0
+      },
+      "ground_truth_size": 1,
+      "hit": false,
+      "hit_at_1": false,
+      "hit_at_3": false,
+      "id": "urllib3-urllib3-5346",
+      "issue_number": 5346,
+      "matched_files": [],
+      "python_files_analyzed": 82,
+      "relevant_candidate_count": 0,
+      "repository_id": "urllib3-urllib3"
+    }
+  ],
+  "method": {
+    "candidate_limit": 3,
+    "ground_truth_definition": "merged fix PR changed files with documented issue relationships",
+    "path_format": "posix-relative-to-repository-root"
+  },
+  "per_repository": {
+    "pallets-flask": {
+      "baseline": {
+        "abstentions": 0,
+        "answer_rate": 100.0,
+        "answered_hits": 1,
+        "answered_issue_hit_rate": 25.0,
+        "answered_issues": 4,
+        "average_returned_candidates": 3.0,
+        "candidate_precision": 8.33,
+        "coverage": 100.0,
+        "hit_at_1": 25.0,
+        "hit_at_3": 25.0,
+        "hits": 1,
+        "issues": 4,
+        "overall_hit_rate": 25.0,
+        "top_3_hit_rate": 25.0,
+        "wrong_answer_rate": 75.0
+      },
+      "repocompass": {
+        "abstentions": 0,
+        "answer_rate": 100.0,
+        "answered_hits": 0,
+        "answered_issue_hit_rate": 0.0,
+        "answered_issues": 4,
+        "average_returned_candidates": 2.5,
+        "candidate_precision": 0.0,
+        "coverage": 100.0,
+        "hit_at_1": 0.0,
+        "hit_at_3": 0.0,
+        "hits": 0,
+        "issues": 4,
+        "overall_hit_rate": 0.0,
+        "top_3_hit_rate": 0.0,
+        "wrong_answer_rate": 100.0
+      }
+    },
+    "pallets-jinja": {
+      "baseline": {
+        "abstentions": 0,
+        "answer_rate": 100.0,
+        "answered_hits": 3,
+        "answered_issue_hit_rate": 75.0,
+        "answered_issues": 4,
+        "average_returned_candidates": 3.0,
+        "candidate_precision": 25.0,
+        "coverage": 100.0,
+        "hit_at_1": 0.0,
+        "hit_at_3": 75.0,
+        "hits": 3,
+        "issues": 4,
+        "overall_hit_rate": 75.0,
+        "top_3_hit_rate": 75.0,
+        "wrong_answer_rate": 25.0
+      },
+      "repocompass": {
+        "abstentions": 0,
+        "answer_rate": 100.0,
+        "answered_hits": 4,
+        "answered_issue_hit_rate": 100.0,
+        "answered_issues": 4,
+        "average_returned_candidates": 3.0,
+        "candidate_precision": 33.33,
+        "coverage": 100.0,
+        "hit_at_1": 75.0,
+        "hit_at_3": 100.0,
+        "hits": 4,
+        "issues": 4,
+        "overall_hit_rate": 100.0,
+        "top_3_hit_rate": 100.0,
+        "wrong_answer_rate": 0.0
+      }
+    },
+    "pallets-werkzeug": {
+      "baseline": {
+        "abstentions": 0,
+        "answer_rate": 100.0,
+        "answered_hits": 5,
+        "answered_issue_hit_rate": 100.0,
+        "answered_issues": 5,
+        "average_returned_candidates": 3.0,
+        "candidate_precision": 33.33,
+        "coverage": 100.0,
+        "hit_at_1": 60.0,
+        "hit_at_3": 100.0,
+        "hits": 5,
+        "issues": 5,
+        "overall_hit_rate": 100.0,
+        "top_3_hit_rate": 100.0,
+        "wrong_answer_rate": 0.0
+      },
+      "repocompass": {
+        "abstentions": 0,
+        "answer_rate": 100.0,
+        "answered_hits": 5,
+        "answered_issue_hit_rate": 100.0,
+        "answered_issues": 5,
+        "average_returned_candidates": 3.0,
+        "candidate_precision": 40.0,
+        "coverage": 100.0,
+        "hit_at_1": 60.0,
+        "hit_at_3": 100.0,
+        "hits": 5,
+        "issues": 5,
+        "overall_hit_rate": 100.0,
+        "top_3_hit_rate": 100.0,
+        "wrong_answer_rate": 0.0
+      }
+    },
+    "psf-requests": {
+      "baseline": {
+        "abstentions": 0,
+        "answer_rate": 100.0,
+        "answered_hits": 1,
+        "answered_issue_hit_rate": 33.33,
+        "answered_issues": 3,
+        "average_returned_candidates": 3.0,
+        "candidate_precision": 11.11,
+        "coverage": 100.0,
+        "hit_at_1": 0.0,
+        "hit_at_3": 33.33,
+        "hits": 1,
+        "issues": 3,
+        "overall_hit_rate": 33.33,
+        "top_3_hit_rate": 33.33,
+        "wrong_answer_rate": 66.67
+      },
+      "repocompass": {
+        "abstentions": 0,
+        "answer_rate": 100.0,
+        "answered_hits": 1,
+        "answered_issue_hit_rate": 33.33,
+        "answered_issues": 3,
+        "average_returned_candidates": 3.0,
+        "candidate_precision": 11.11,
+        "coverage": 100.0,
+        "hit_at_1": 0.0,
+        "hit_at_3": 33.33,
+        "hits": 1,
+        "issues": 3,
+        "overall_hit_rate": 33.33,
+        "top_3_hit_rate": 33.33,
+        "wrong_answer_rate": 66.67
+      }
+    },
+    "pydantic-pydantic": {
+      "baseline": {
+        "abstentions": 0,
+        "answer_rate": 100.0,
+        "answered_hits": 0,
+        "answered_issue_hit_rate": 0.0,
+        "answered_issues": 4,
+        "average_returned_candidates": 3.0,
+        "candidate_precision": 0.0,
+        "coverage": 100.0,
+        "hit_at_1": 0.0,
+        "hit_at_3": 0.0,
+        "hits": 0,
+        "issues": 4,
+        "overall_hit_rate": 0.0,
+        "top_3_hit_rate": 0.0,
+        "wrong_answer_rate": 100.0
+      },
+      "repocompass": {
+        "abstentions": 0,
+        "answer_rate": 100.0,
+        "answered_hits": 2,
+        "answered_issue_hit_rate": 50.0,
+        "answered_issues": 4,
+        "average_returned_candidates": 3.0,
+        "candidate_precision": 16.67,
+        "coverage": 100.0,
+        "hit_at_1": 0.0,
+        "hit_at_3": 50.0,
+        "hits": 2,
+        "issues": 4,
+        "overall_hit_rate": 50.0,
+        "top_3_hit_rate": 50.0,
+        "wrong_answer_rate": 50.0
+      }
+    },
+    "pytest-dev-pytest": {
+      "baseline": {
+        "abstentions": 0,
+        "answer_rate": 100.0,
+        "answered_hits": 1,
+        "answered_issue_hit_rate": 33.33,
+        "answered_issues": 3,
+        "average_returned_candidates": 3.0,
+        "candidate_precision": 11.11,
+        "coverage": 100.0,
+        "hit_at_1": 33.33,
+        "hit_at_3": 33.33,
+        "hits": 1,
+        "issues": 3,
+        "overall_hit_rate": 33.33,
+        "top_3_hit_rate": 33.33,
+        "wrong_answer_rate": 66.67
+      },
+      "repocompass": {
+        "abstentions": 0,
+        "answer_rate": 100.0,
+        "answered_hits": 2,
+        "answered_issue_hit_rate": 66.67,
+        "answered_issues": 3,
+        "average_returned_candidates": 3.0,
+        "candidate_precision": 22.22,
+        "coverage": 100.0,
+        "hit_at_1": 66.67,
+        "hit_at_3": 66.67,
+        "hits": 2,
+        "issues": 3,
+        "overall_hit_rate": 66.67,
+        "top_3_hit_rate": 66.67,
+        "wrong_answer_rate": 33.33
+      }
+    },
+    "urllib3-urllib3": {
+      "baseline": {
+        "abstentions": 0,
+        "answer_rate": 100.0,
+        "answered_hits": 1,
+        "answered_issue_hit_rate": 25.0,
+        "answered_issues": 4,
+        "average_returned_candidates": 2.75,
+        "candidate_precision": 9.09,
+        "coverage": 100.0,
+        "hit_at_1": 0.0,
+        "hit_at_3": 25.0,
+        "hits": 1,
+        "issues": 4,
+        "overall_hit_rate": 25.0,
+        "top_3_hit_rate": 25.0,
+        "wrong_answer_rate": 75.0
+      },
+      "repocompass": {
+        "abstentions": 0,
+        "answer_rate": 100.0,
+        "answered_hits": 2,
+        "answered_issue_hit_rate": 50.0,
+        "answered_issues": 4,
+        "average_returned_candidates": 3.0,
+        "candidate_precision": 16.67,
+        "coverage": 100.0,
+        "hit_at_1": 50.0,
+        "hit_at_3": 50.0,
+        "hits": 2,
+        "issues": 4,
+        "overall_hit_rate": 50.0,
+        "top_3_hit_rate": 50.0,
+        "wrong_answer_rate": 50.0
+      }
+    }
+  },
+  "repository_count": 7,
+  "reproducibility": {
+    "benchmark_version": "1",
+    "dataset_sha256": "d91bfcd5872e1604e72b3bede6edadffdb5b25983bd5b0a59e61c7bb003b2696",
+    "dataset_version": 2,
+    "engine_git_commit": {
+      "sha": "9c1a9914790d868daa5c2da5daccf478a5385f1b",
+      "status": "available"
+    },
+    "evaluated_issues": 27
+  },
+  "schema_version": 2,
+  "stratified": {
+    "by_explicit_source_path_mentioned": {
+      "explicit": {
+        "baseline": {
+          "abstentions": 0,
+          "answer_rate": 100.0,
+          "answered_hits": 5,
+          "answered_issue_hit_rate": 50.0,
+          "answered_issues": 10,
+          "average_returned_candidates": 3.0,
+          "candidate_precision": 16.67,
+          "coverage": 100.0,
+          "hit_at_1": 20.0,
+          "hit_at_3": 50.0,
+          "hits": 5,
+          "issues": 10,
+          "overall_hit_rate": 50.0,
+          "top_3_hit_rate": 50.0,
+          "wrong_answer_rate": 50.0
+        },
+        "repocompass": {
+          "abstentions": 0,
+          "answer_rate": 100.0,
+          "answered_hits": 9,
+          "answered_issue_hit_rate": 90.0,
+          "answered_issues": 10,
+          "average_returned_candidates": 3.0,
+          "candidate_precision": 30.0,
+          "coverage": 100.0,
+          "hit_at_1": 40.0,
+          "hit_at_3": 90.0,
+          "hits": 9,
+          "issues": 10,
+          "overall_hit_rate": 90.0,
+          "top_3_hit_rate": 90.0,
+          "wrong_answer_rate": 10.0
+        }
+      },
+      "no_explicit": {
+        "baseline": {
+          "abstentions": 0,
+          "answer_rate": 100.0,
+          "answered_hits": 7,
+          "answered_issue_hit_rate": 41.18,
+          "answered_issues": 17,
+          "average_returned_candidates": 2.94,
+          "candidate_precision": 14.0,
+          "coverage": 100.0,
+          "hit_at_1": 17.65,
+          "hit_at_3": 41.18,
+          "hits": 7,
+          "issues": 17,
+          "overall_hit_rate": 41.18,
+          "top_3_hit_rate": 41.18,
+          "wrong_answer_rate": 58.82
+        },
+        "repocompass": {
+          "abstentions": 0,
+          "answer_rate": 100.0,
+          "answered_hits": 7,
+          "answered_issue_hit_rate": 41.18,
+          "answered_issues": 17,
+          "average_returned_candidates": 2.88,
+          "candidate_precision": 16.33,
+          "coverage": 100.0,
+          "hit_at_1": 35.29,
+          "hit_at_3": 41.18,
+          "hits": 7,
+          "issues": 17,
+          "overall_hit_rate": 41.18,
+          "top_3_hit_rate": 41.18,
+          "wrong_answer_rate": 58.82
+        }
+      }
+    },
+    "by_ground_truth_size": {
+      "one": {
+        "baseline": {
+          "abstentions": 0,
+          "answer_rate": 100.0,
+          "answered_hits": 8,
+          "answered_issue_hit_rate": 38.1,
+          "answered_issues": 21,
+          "average_returned_candidates": 2.95,
+          "candidate_precision": 12.9,
+          "coverage": 100.0,
+          "hit_at_1": 9.52,
+          "hit_at_3": 38.1,
+          "hits": 8,
+          "issues": 21,
+          "overall_hit_rate": 38.1,
+          "top_3_hit_rate": 38.1,
+          "wrong_answer_rate": 61.9
+        },
+        "repocompass": {
+          "abstentions": 0,
+          "answer_rate": 100.0,
+          "answered_hits": 13,
+          "answered_issue_hit_rate": 61.9,
+          "answered_issues": 21,
+          "average_returned_candidates": 3.0,
+          "candidate_precision": 20.63,
+          "coverage": 100.0,
+          "hit_at_1": 38.1,
+          "hit_at_3": 61.9,
+          "hits": 13,
+          "issues": 21,
+          "overall_hit_rate": 61.9,
+          "top_3_hit_rate": 61.9,
+          "wrong_answer_rate": 38.1
+        }
+      },
+      "two_or_three": {
+        "baseline": {
+          "abstentions": 0,
+          "answer_rate": 100.0,
+          "answered_hits": 4,
+          "answered_issue_hit_rate": 66.67,
+          "answered_issues": 6,
+          "average_returned_candidates": 3.0,
+          "candidate_precision": 22.22,
+          "coverage": 100.0,
+          "hit_at_1": 50.0,
+          "hit_at_3": 66.67,
+          "hits": 4,
+          "issues": 6,
+          "overall_hit_rate": 66.67,
+          "top_3_hit_rate": 66.67,
+          "wrong_answer_rate": 33.33
+        },
+        "repocompass": {
+          "abstentions": 0,
+          "answer_rate": 100.0,
+          "answered_hits": 3,
+          "answered_issue_hit_rate": 50.0,
+          "answered_issues": 6,
+          "average_returned_candidates": 2.67,
+          "candidate_precision": 25.0,
+          "coverage": 100.0,
+          "hit_at_1": 33.33,
+          "hit_at_3": 50.0,
+          "hits": 3,
+          "issues": 6,
+          "overall_hit_rate": 50.0,
+          "top_3_hit_rate": 50.0,
+          "wrong_answer_rate": 50.0
+        }
+      }
+    }
+  },
+  "summary": {
+    "baseline": {
+      "abstentions": 0,
+      "answer_rate": 100.0,
+      "answered_hits": 12,
+      "answered_issue_hit_rate": 44.44,
+      "answered_issues": 27,
+      "average_returned_candidates": 2.96,
+      "candidate_precision": 15.0,
+      "coverage": 100.0,
+      "hit_at_1": 18.52,
+      "hit_at_3": 44.44,
+      "hits": 12,
+      "issues": 27,
+      "overall_hit_rate": 44.44,
+      "top_3_hit_rate": 44.44,
+      "wrong_answer_rate": 55.56
+    },
+    "repocompass": {
+      "abstentions": 0,
+      "answer_rate": 100.0,
+      "answered_hits": 16,
+      "answered_issue_hit_rate": 59.26,
+      "answered_issues": 27,
+      "average_returned_candidates": 2.93,
+      "candidate_precision": 21.52,
+      "coverage": 100.0,
+      "hit_at_1": 37.04,
+      "hit_at_3": 59.26,
+      "hits": 16,
+      "issues": 27,
+      "overall_hit_rate": 59.26,
+      "top_3_hit_rate": 59.26,
+      "wrong_answer_rate": 40.74
+    }
+  }
+}
