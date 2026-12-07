@@ -1,6 +1,7 @@
 
 from pathlib import Path
 
+import engine.graph as graph_module
 from engine.graph import build_dependency_graph
 from engine.parse import FileInfo, parse_source
 
@@ -111,3 +112,25 @@ def test_empty_repository():
 
     assert graph.nodes() == []
     assert graph.edges() == []
+
+
+def test_build_dependency_graph_reuses_path_module_index(monkeypatch):
+    original = graph_module.resolve_relative_import
+    indexes = []
+
+    def spy(record, source, module_map, path_to_names=None):
+        indexes.append(path_to_names)
+        return original(record, source, module_map, path_to_names)
+
+    monkeypatch.setattr(graph_module, "resolve_relative_import", spy)
+
+    files = [
+        make_file("pkg/__init__.py"),
+        make_file("pkg/app.py", "from . import utils\n"),
+        make_file("pkg/utils.py"),
+    ]
+
+    build_dependency_graph(files)
+
+    assert indexes
+    assert all(index is not None for index in indexes)

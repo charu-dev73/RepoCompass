@@ -73,7 +73,7 @@ def load_repository(
 
     module_map = build_module_map(discovery.python_files)
     graph = build_dependency_graph(files, module_map)
-    entrypoint_groups = detect_entrypoint_groups(files, graph)
+    entrypoint_groups = detect_entrypoint_groups(files, graph, root=root)
     entrypoints = entrypoint_groups.primary
     secondary_entrypoints = entrypoint_groups.secondary
     reading_path = generate_reading_path(

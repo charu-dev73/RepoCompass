@@ -1,6 +1,12 @@
 from pathlib import Path
 
-from engine.issue_mapping import map_issue_to_files
+import pytest
+
+from engine.issue_mapping import (
+    _LITERAL_PATH_REASON,
+    _NORMALIZED_PATH_REASON,
+    map_issue_to_files,
+)
 from engine.parse import parse_source
 
 
@@ -430,3 +436,280 @@ def test_directory_name_alone_does_not_create_recommendation():
     }
 
     assert map_issue_to_files(issue, files) == []
+
+
+@pytest.mark.parametrize(
+    "mention",
+    [
+        "a/src/auth.py",
+        "b/src/auth.py",
+        ".../src/auth.py",
+        "auth.py",
+    ],
+)
+def test_normalized_path_mentions_resolve_to_repository_files(mention):
+    files = [make_file("src/auth.py", "def authenticate():\n    pass\n")]
+
+    issue = {
+        "title": "Unrelated title",
+        "body": f"The failure is in `{mention}`.",
+    }
+
+    results = map_issue_to_files(issue, files)
+
+    assert results
+    assert results[0]["path"] == "src/auth.py"
+    assert _NORMALIZED_PATH_REASON in results[0]["reasons"]
+
+
+@pytest.mark.parametrize(
+    "mention",
+    [
+        "site-packages/other.py",
+        "node_modules/other.py",
+        ".venv/lib/python3.14/site-packages/src/auth.py",
+    ],
+)
+def test_external_path_mentions_do_not_create_recommendations(mention):
+    files = [
+        make_file("src/auth.py", "def authenticate():\n    pass\n"),
+        make_file("src/other.py", "def other():\n    pass\n"),
+    ]
+
+    issue = {
+        "title": "Unrelated title",
+        "body": f"See {mention} for details.",
+    }
+
+    assert map_issue_to_files(issue, files) == []
+
+
+def test_diff_prefix_does_not_overstrip_to_root_file():
+    files = [
+        make_file("b/auth.py", "def authenticate():\n    pass\n"),
+        make_file("auth.py", "def root_authenticate():\n    pass\n"),
+    ]
+
+    issue = {
+        "title": "Unrelated title",
+        "body": "The failure is in `a/b/auth.py`.",
+    }
+
+    results = map_issue_to_files(issue, files)
+
+    assert results
+    assert results[0]["path"] == "b/auth.py"
+    assert _NORMALIZED_PATH_REASON in results[0]["reasons"]
+
+
+def test_relative_prefix_a_path_does_not_overstrip_to_root_file():
+    files = [
+        make_file("a/auth.py", "def authenticate():\n    pass\n"),
+        make_file("auth.py", "def root_authenticate():\n    pass\n"),
+    ]
+
+    issue = {
+        "title": "Unrelated title",
+        "body": "The failure is in `./a/auth.py`.",
+    }
+
+    results = map_issue_to_files(issue, files)
+
+    assert results
+    assert results[0]["path"] == "a/auth.py"
+    assert _NORMALIZED_PATH_REASON in results[0]["reasons"]
+
+
+def test_parent_relative_path_resolves_to_repository_file():
+    files = [
+        make_file("src/auth.py", "def authenticate():\n    pass\n"),
+        make_file("auth.py", "def root_authenticate():\n    pass\n"),
+    ]
+
+    issue = {
+        "title": "Unrelated title",
+        "body": "The failure is in `../src/auth.py`.",
+    }
+
+    results = map_issue_to_files(issue, files)
+
+    assert results
+    assert results[0]["path"] == "src/auth.py"
+    assert _NORMALIZED_PATH_REASON in results[0]["reasons"]
+
+
+def test_ambiguous_basename_path_is_not_confidently_mapped():
+    files = [
+        make_file("src/auth.py", "def authenticate():\n    pass\n"),
+        make_file("lib/auth.py", "def authorize():\n    pass\n"),
+    ]
+
+    issue = {
+        "title": "Unrelated title",
+        "body": "The failure is in `auth.py`.",
+    }
+
+    assert map_issue_to_files(issue, files) == []
+
+
+def test_literal_nested_path_precedes_root_basename():
+    files = [
+        make_file("a/b/auth.py", "def authenticate():\n    pass\n"),
+        make_file("auth.py", "def root_authenticate():\n    pass\n"),
+    ]
+
+    issue = {
+        "title": "Unrelated title",
+        "body": "The failure is in `a/b/auth.py`.",
+    }
+
+    results = map_issue_to_files(issue, files)
+
+    assert results
+    assert results[0]["path"] == "a/b/auth.py"
+    assert _LITERAL_PATH_REASON in results[0]["reasons"]
+
+
+def test_literal_a_prefix_path_matches_exact_repo_path():
+    files = [
+        make_file("auth.py", "def authenticate():\n    pass\n"),
+        make_file("a/auth.py", "def authenticate_exact():\n    pass\n"),
+    ]
+
+    issue = {
+        "title": "Unrelated title",
+        "body": "The failure is in `a/auth.py`.",
+    }
+
+    results = map_issue_to_files(issue, files)
+
+    assert results
+    assert results[0]["path"] == "a/auth.py"
+    assert {
+        result["path"]
+        for result in results
+        if "Issue explicitly mentions this file" in result["reasons"]
+    } == {"a/auth.py"}
+
+
+def test_external_path_mention_does_not_create_recommendation():
+    files = [make_file("src/auth.py", "def authenticate():\n    pass\n")]
+
+    issue = {
+        "title": "Unrelated title",
+        "body": "See site-packages/other.py for details.",
+    }
+
+    assert map_issue_to_files(issue, files) == []
+
+
+def test_exact_test_file_mention_is_not_penalized():
+    files = [
+        make_file(
+            "src/auth.py",
+            "def authenticate():\n    pass\n",
+        ),
+        make_file(
+            "tests/test_auth.py",
+            "def test_authenticate():\n    pass\n",
+        ),
+    ]
+
+    issue = {
+        "title": "Authentication fails",
+        "body": (
+            "The `authenticate` function fails. "
+            "Reproduce with tests/test_auth.py."
+        ),
+    }
+
+    results = map_issue_to_files(issue, files)
+    scores = {result["path"]: result["score"] for result in results}
+
+    assert results
+    assert results[0]["path"] == "tests/test_auth.py"
+    assert scores["tests/test_auth.py"] >= 100
+    assert _LITERAL_PATH_REASON in results[0]["reasons"]
+
+
+def test_explicit_test_file_mention_ranks_above_production_filename_match():
+    files = [
+        make_file(
+            "src/auth.py",
+            "def login():\n    pass\n",
+        ),
+        make_file(
+            "tests/test_auth.py",
+            "def test_login():\n    pass\n",
+        ),
+    ]
+
+    issue = {
+        "title": "Authentication regression",
+        "body": "Update tests/test_auth.py for the new behavior.",
+    }
+
+    results = map_issue_to_files(issue, files)
+
+    assert results
+    assert results[0]["path"] == "tests/test_auth.py"
+    assert _LITERAL_PATH_REASON in results[0]["reasons"]
+
+
+def test_production_and_corresponding_test_path_evidence_both_survive():
+    files = [
+        make_file(
+            "src/auth.py",
+            "def authenticate():\n    pass\n",
+        ),
+        make_file(
+            "tests/test_auth.py",
+            "def test_authenticate():\n    pass\n",
+        ),
+    ]
+
+    issue = {
+        "title": "Authentication fails",
+        "body": (
+            "The failure is in src/auth.py and tests/test_auth.py."
+        ),
+    }
+
+    results = map_issue_to_files(issue, files)
+    scores = {result["path"]: result["score"] for result in results}
+
+    assert [result["path"] for result in results] == [
+        "src/auth.py",
+        "tests/test_auth.py",
+    ]
+    assert scores["src/auth.py"] >= 100
+    assert scores["tests/test_auth.py"] >= 100
+    assert all(
+        _LITERAL_PATH_REASON in result["reasons"]
+        for result in results
+    )
+
+
+def test_generic_testing_mention_still_demotes_unidentified_test_file():
+    files = [
+        make_file(
+            "src/auth.py",
+            "def login():\n    pass\n",
+        ),
+        make_file(
+            "tests/test_auth.py",
+            "def test_login():\n    pass\n",
+        ),
+    ]
+
+    issue = {
+        "title": "Auth testing coverage",
+        "body": "Improve testing for auth behavior.",
+    }
+
+    results = map_issue_to_files(issue, files)
+    scores = {result["path"]: result["score"] for result in results}
+
+    assert results
+    assert results[0]["path"] == "src/auth.py"
+    assert scores["src/auth.py"] > scores["tests/test_auth.py"]

@@ -12,6 +12,13 @@ from engine.parse import FileInfo
 MAX_BODY_LENGTH = 3000
 MAX_RESULTS = 3
 
+_DIFF_PATH_PREFIXES = (".../", "../", "./", "a/", "b/")
+_EXTERNAL_PATH_MARKER_RE = re.compile(
+    r"(?:^|/)(?:site-packages|node_modules)/"
+)
+_LITERAL_PATH_REASON = "Issue explicitly mentions this file"
+_NORMALIZED_PATH_REASON = "Issue mentions a normalized path matching this file"
+
 # Words that are too broad to identify a particular source file.
 STOPWORDS = {
     "a", "an", "and", "are", "as", "at", "be", "been", "being",
@@ -162,6 +169,60 @@ def _has_distinctive_match(
     )
 
 
+def _strip_issue_path_prefix(path: str) -> str | None:
+    """Strip one safe prefix from an issue path mention."""
+    normalized = path.replace("\\", "/").strip()
+
+    if _EXTERNAL_PATH_MARKER_RE.search(normalized) is not None:
+        return None
+
+    for prefix in _DIFF_PATH_PREFIXES:
+        if normalized.startswith(prefix):
+            return normalized[len(prefix):].lstrip("/")
+
+    return normalized.lstrip("/")
+
+
+def _normalized_issue_paths(
+    paths: set[str],
+    known_paths: set[str],
+) -> dict[str, str]:
+    """Resolve issue path mentions against repository-relative file paths."""
+    matches: dict[str, str] = {}
+    ordered_paths = sorted(known_paths)
+
+    for raw_path in sorted(paths):
+        if raw_path in known_paths:
+            matches[raw_path] = _LITERAL_PATH_REASON
+
+    for raw_path in sorted(paths):
+        if raw_path in known_paths:
+            continue
+
+        candidate = _strip_issue_path_prefix(raw_path)
+
+        if candidate is None or not candidate:
+            continue
+
+        candidates = set()
+
+        if candidate in known_paths:
+            candidates.add(candidate)
+
+        suffix = f"/{candidate}"
+        candidates.update(
+            path
+            for path in ordered_paths
+            if path.endswith(suffix)
+        )
+
+        if len(candidates) == 1:
+            match = next(iter(candidates))
+            matches.setdefault(match, _NORMALIZED_PATH_REASON)
+
+    return matches
+
+
 def map_issue_to_files(
     issue: dict[str, Any],
     files: list[FileInfo],
@@ -175,14 +236,6 @@ def map_issue_to_files(
 
     title_words = signals["title_words"]
     body_words = signals["body_words"]
-
-    if (
-        not title_words
-        and not body_words
-        and not signals["paths"]
-        and not signals["identifiers"]
-    ):
-        return []
 
     file_data = []
 
@@ -215,6 +268,20 @@ def map_issue_to_files(
             "directory_words": directory_words,
         })
 
+    known_paths = {item["path"] for item in file_data}
+    resolved_paths = _normalized_issue_paths(
+        signals["paths"],
+        known_paths,
+    )
+
+    if (
+        not title_words
+        and not body_words
+        and not resolved_paths
+        and not signals["identifiers"]
+    ):
+        return []
+
     document_frequency = Counter()
 
     for item in file_data:
@@ -233,11 +300,14 @@ def map_issue_to_files(
         score = 0
         reasons = []
 
-        exact_path_match = path in signals["paths"]
+        path_reason = resolved_paths.get(path)
 
-        if exact_path_match:
+        if path_reason == _LITERAL_PATH_REASON:
             score += 100
-            reasons.append("Issue explicitly mentions this file")
+            reasons.append(path_reason)
+        elif path_reason == _NORMALIZED_PATH_REASON:
+            score += 80
+            reasons.append(path_reason)
 
         exact_identifiers = (
             signals["identifiers"] & item["identifiers"]
@@ -342,7 +412,7 @@ def map_issue_to_files(
         )
 
         has_evidence = bool(
-            exact_path_match
+            path_reason is not None
             or exact_identifiers
             or strong_filename_evidence
             or strong_identifier_evidence
@@ -352,9 +422,13 @@ def map_issue_to_files(
         if not has_evidence:
             continue
 
-        # Test files are less likely to contain the implementation.
-        if _is_test_file(path) and not signals["mentions_tests"]:
-            score = score // 2
+        has_direct_evidence = (
+            path_reason is not None or bool(exact_identifiers)
+        )
+
+        if _is_test_file(path) and not has_direct_evidence:
+            divisor = 4 if signals["mentions_tests"] else 2
+            score = score // divisor
 
         if score <= 0:
             continue

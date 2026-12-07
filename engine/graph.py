@@ -7,6 +7,7 @@ from pathlib import Path
 from engine.parse import FileInfo
 from engine.resolve import (
     build_module_map,
+    build_path_module_index,
     resolve_absolute_import,
     resolve_relative_import,
 )
@@ -53,6 +54,7 @@ def build_dependency_graph(
     if module_map is None:
         module_map = build_module_map(paths)
 
+    path_to_names = build_path_module_index(module_map)
     graph = DependencyGraph()
 
     # Every discovered file is a node, including files with parse errors.
@@ -75,6 +77,7 @@ def build_dependency_graph(
                     record,
                     source,
                     module_map,
+                    path_to_names,
                 )
             else:
                 resolved = resolve_absolute_import(record, module_map)

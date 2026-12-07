@@ -375,6 +375,46 @@ def test_parse_error_files_do_not_enter_library_path():
     ]
 
 
+def test_parse_error_files_do_not_enter_primary_path():
+    nodes = ["main.py", "src/service.py", "src/broken.py"]
+    graph = make_graph(
+        [
+            ("main.py", "src/service.py"),
+            ("main.py", "src/broken.py"),
+        ],
+        nodes,
+    )
+    files = make_files(nodes, broken={"src/broken.py"})
+
+    result = generate_reading_path(
+        graph,
+        [Path("main.py")],
+        file_infos=files,
+    )
+    paths = [step.path for step in result]
+
+    assert Path("src/broken.py") not in paths
+    assert Path("src/service.py") in paths
+
+
+def test_primary_path_prefers_production_dependencies():
+    nodes = ["main.py", "tests/test_service.py", "src/service.py"]
+    graph = make_graph(
+        [
+            ("main.py", "tests/test_service.py"),
+            ("main.py", "src/service.py"),
+        ],
+        nodes,
+    )
+
+    result = generate_reading_path(graph, [Path("main.py")])
+    paths = [step.path for step in result]
+
+    assert paths.index(Path("src/service.py")) < paths.index(
+        Path("tests/test_service.py")
+    )
+
+
 def test_underscore_named_package_is_eligible_for_api_and_core():
     nodes = [
         "_pkg/__init__.py",
@@ -775,3 +815,238 @@ def test_scikit_like_library_path_prefers_package_apis_over_utils():
     assert Path("sklearn/base.py") in paths[:4]
     assert paths.index(Path("sklearn/preprocessing/__init__.py")) < utils_index
     assert paths.index(Path("sklearn/metrics/__init__.py")) < utils_index
+
+
+def test_fallback_prefers_core_package_over_niche_contrib_module():
+    nodes = [
+        "src/library/__init__.py",
+        "src/library/core.py",
+        "contrib/plugin.py",
+    ]
+    graph = make_graph([], nodes)
+
+    result = generate_reading_path(
+        graph,
+        [],
+        max_files=3,
+        file_infos=make_files(nodes),
+    )
+
+    assert [step.path for step in result] == [
+        Path("src/library/__init__.py"),
+        Path("src/library/core.py"),
+        Path("contrib/plugin.py"),
+    ]
+
+
+def test_fallback_prefers_core_package_over_generated_module():
+    nodes = [
+        "src/library/__init__.py",
+        "src/library/core.py",
+        "src/generated/schema.py",
+    ]
+    graph = make_graph([], nodes)
+
+    result = generate_reading_path(
+        graph,
+        [],
+        max_files=3,
+        file_infos=make_files(nodes),
+    )
+    paths = [step.path for step in result]
+
+    assert paths.index(Path("src/library/core.py")) < paths.index(
+        Path("src/generated/schema.py")
+    )
+
+
+def test_fallback_prefers_central_module_over_niche_generic_name():
+    nodes = [
+        "src/library/__init__.py",
+        "src/library/utils.py",
+        "contrib/plugin.py",
+        "one.py",
+        "two.py",
+        "three.py",
+    ]
+    graph = make_graph(
+        [
+            ("contrib/plugin.py", "src/library/utils.py"),
+            ("one.py", "src/library/utils.py"),
+            ("two.py", "src/library/utils.py"),
+            ("three.py", "src/library/utils.py"),
+        ],
+        nodes,
+    )
+
+    result = generate_reading_path(
+        graph,
+        [],
+        max_files=6,
+        file_infos=make_files(nodes),
+    )
+    paths = [step.path for step in result]
+
+    assert paths.index(Path("src/library/utils.py")) < paths.index(
+        Path("contrib/plugin.py")
+    )
+
+
+def test_bfs_ranking_prefers_production_across_sibling_groups():
+    nodes = [
+        "main.py",
+        "src/entry.py",
+        "src/service.py",
+        "tests/test_deep.py",
+        "src/db.py",
+    ]
+    graph = make_graph(
+        [
+            ("main.py", "src/entry.py"),
+            ("main.py", "src/service.py"),
+            ("src/entry.py", "tests/test_deep.py"),
+            ("src/service.py", "src/db.py"),
+        ],
+        nodes,
+    )
+
+    result = generate_reading_path(graph, [Path("main.py")], max_files=5)
+    paths = [step.path for step in result]
+
+    assert paths.index(Path("src/db.py")) < paths.index(
+        Path("tests/test_deep.py")
+    )
+
+
+def test_bfs_ranking_does_not_always_favor_shallow_support_files():
+    nodes = [
+        "main.py",
+        "docs/guide.py",
+        "src/service.py",
+        "tests/test_guide.py",
+        "src/core.py",
+        "src/db.py",
+    ]
+    graph = make_graph(
+        [
+            ("main.py", "docs/guide.py"),
+            ("main.py", "src/service.py"),
+            ("docs/guide.py", "tests/test_guide.py"),
+            ("src/service.py", "src/core.py"),
+            ("src/core.py", "src/db.py"),
+        ],
+        nodes,
+    )
+
+    result = generate_reading_path(graph, [Path("main.py")], max_files=6)
+    paths = [step.path for step in result]
+
+    assert paths.index(Path("src/db.py")) < paths.index(
+        Path("tests/test_guide.py")
+    )
+
+
+def test_all_invalid_entrypoints_fall_back_to_library_mode():
+    nodes = [
+        "src/library/__init__.py",
+        "src/library/core.py",
+        "tests/test_core.py",
+    ]
+    graph = make_graph(
+        [
+            ("src/library/__init__.py", "src/library/core.py"),
+            ("tests/test_core.py", "src/library/__init__.py"),
+            ("tests/test_core.py", "src/library/core.py"),
+        ],
+        nodes,
+    )
+
+    result = generate_reading_path(
+        graph,
+        [Path("missing.py")],
+        file_infos=make_files(nodes),
+    )
+
+    assert [step.path for step in result] == [
+        Path("src/library/__init__.py"),
+        Path("src/library/core.py"),
+        Path("tests/test_core.py"),
+    ]
+    assert [step.reason for step in result] == [
+        "Package public API",
+        "Core implementation module",
+        "Test demonstrating core behavior",
+    ]
+
+
+def test_central_orchestrator_ranks_ahead_of_support_modules():
+    nodes = [
+        "src/library/__init__.py",
+        "src/library/client.py",
+        "src/library/types.py",
+        "src/library/exceptions.py",
+        "src/library/urls.py",
+        "src/library/auth.py",
+        "src/library/config.py",
+        "src/library/api.py",
+        "tests/test_client.py",
+    ]
+    graph = make_graph(
+        [
+            ("src/library/__init__.py", "src/library/client.py"),
+            ("src/library/__init__.py", "src/library/types.py"),
+            ("src/library/client.py", "src/library/types.py"),
+            ("src/library/client.py", "src/library/exceptions.py"),
+            ("src/library/client.py", "src/library/urls.py"),
+            ("src/library/client.py", "src/library/auth.py"),
+            ("src/library/client.py", "src/library/config.py"),
+            ("src/library/auth.py", "src/library/types.py"),
+            ("src/library/auth.py", "src/library/exceptions.py"),
+            ("src/library/config.py", "src/library/types.py"),
+            ("src/library/urls.py", "src/library/types.py"),
+            ("src/library/api.py", "src/library/client.py"),
+            ("tests/test_client.py", "src/library/client.py"),
+            ("tests/test_client.py", "src/library/types.py"),
+        ],
+        nodes,
+    )
+
+    result = generate_reading_path(
+        graph,
+        [],
+        file_infos=make_files(nodes),
+    )
+    paths = [step.path for step in result]
+
+    assert paths[0] == Path("src/library/__init__.py")
+    assert paths.index(Path("src/library/client.py")) < paths.index(
+        Path("src/library/types.py")
+    )
+    assert paths.index(Path("src/library/client.py")) < paths.index(
+        Path("src/library/exceptions.py")
+    )
+    assert paths.index(Path("src/library/client.py")) < paths.index(
+        Path("src/library/urls.py")
+    )
+
+
+def test_fallback_prefers_core_package_over_extension_module():
+    nodes = [
+        "src/library/__init__.py",
+        "src/library/core.py",
+        "src/library/extensions/plugin.py",
+    ]
+    graph = make_graph([], nodes)
+
+    result = generate_reading_path(
+        graph,
+        [],
+        max_files=3,
+        file_infos=make_files(nodes),
+    )
+
+    assert [step.path for step in result] == [
+        Path("src/library/__init__.py"),
+        Path("src/library/core.py"),
+        Path("src/library/extensions/plugin.py"),
+    ]

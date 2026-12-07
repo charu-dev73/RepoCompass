@@ -49,6 +49,27 @@ GENERIC_MODULE_NAMES = {
     "version",
 }
 
+NICHE_DIRECTORY_NAMES = {
+    "contrib",
+    "contributions",
+    "experimental",
+    "extension",
+    "extensions",
+    "plugin",
+    "plugins",
+    "sandbox",
+}
+
+GENERATED_DIRECTORY_NAMES = {
+    "_generated",
+    "codegen",
+    "gen",
+    "generated",
+}
+
+GENERATED_MODULE_NAMES = {"_generated", "generated"}
+GENERATED_MODULE_SUFFIXES = ("_generated", "_pb2", "_pb2_grpc")
+
 API_SEED_LIMIT = 2
 CORE_SEED_LIMIT = 3
 SECONDARY_SEED_LIMIT = 2
@@ -57,6 +78,10 @@ PUBLIC_API_BONUS = 30
 GENERIC_DIRECTORY_PENALTY = 250
 GENERIC_MODULE_PENALTY = 80
 PRIVATE_MODULE_PENALTY = 30
+NICHE_DIRECTORY_PENALTY = 120
+GENERATED_PATH_PENALTY = 180
+INCOMING_WEIGHT = 1
+OUTGOING_WEIGHT = 2
 DISCONNECTED_DEPTH = 999
 
 
@@ -83,7 +108,7 @@ def _generic_penalty(path: Path) -> int:
     )
 
     if path.name != "__init__.py":
-        if path.stem.lower() in GENERIC_MODULE_NAMES:
+        if path.stem.lower().lstrip("_") in GENERIC_MODULE_NAMES:
             penalty += GENERIC_MODULE_PENALTY
 
     return penalty
@@ -125,6 +150,67 @@ def _module_penalty(path: Path, base_directories: set[Path]) -> int:
     return (
         _generic_penalty(path)
         + _private_penalty(path, base_directories)
+    )
+
+
+def _generated_penalty(path: Path) -> int:
+    path = Path(path)
+    penalty = sum(
+        GENERATED_PATH_PENALTY
+        for part in path.parts[:-1]
+        if part.lower() in GENERATED_DIRECTORY_NAMES
+    )
+    stem = path.stem.lower()
+
+    if (
+        stem in GENERATED_MODULE_NAMES
+        or stem.endswith(GENERATED_MODULE_SUFFIXES)
+    ):
+        penalty += GENERATED_PATH_PENALTY
+
+    return penalty
+
+
+def _niche_penalty(path: Path) -> int:
+    return sum(
+        NICHE_DIRECTORY_PENALTY
+        for part in Path(path).parts[:-1]
+        if part.lower() in NICHE_DIRECTORY_NAMES
+    )
+
+
+def _package_member_penalty(path: Path, nodes: set[Path]) -> int:
+    path = Path(path)
+
+    return 0 if any(
+        parent / "__init__.py" in nodes
+        for parent in path.parents
+    ) else 1
+
+
+def _production_rank(
+    path: Path,
+    graph: DependencyGraph,
+    valid_paths: set[Path],
+    nodes: set[Path],
+    base_directories: set[Path],
+) -> tuple[int, int, int, int, int, int, int, int, int]:
+    score, incoming, outgoing = _production_score(
+        graph,
+        path,
+        valid_paths,
+    )
+
+    return (
+        1 if _is_supporting_path(path) else 0,
+        1 if _is_test_path(path) else 0,
+        _generated_penalty(path),
+        _niche_penalty(path),
+        _package_member_penalty(path, nodes),
+        -score,
+        -incoming,
+        -outgoing,
+        _module_penalty(path, base_directories),
     )
 
 
@@ -177,7 +263,11 @@ def _production_score(
 ) -> tuple[int, int, int]:
     incoming = _production_in_degree(graph, path, valid_paths)
     outgoing = _production_out_degree(graph, path, valid_paths)
-    return incoming * 2 + outgoing, incoming, outgoing
+    return (
+        incoming * INCOMING_WEIGHT + outgoing * OUTGOING_WEIGHT,
+        incoming,
+        outgoing,
+    )
 
 
 def _diverse_paths(
@@ -230,6 +320,8 @@ def _namespace_api_paths(
         for path in valid_paths
         if path.name != "__init__.py"
         and not _is_supporting_path(path)
+        and _generated_penalty(path) == 0
+        and _niche_penalty(path) == 0
     ]
 
     if not candidates:
@@ -239,6 +331,8 @@ def _namespace_api_paths(
         path
         for path in candidates
         if _generic_penalty(path) == 0
+        and _generated_penalty(path) == 0
+        and _niche_penalty(path) == 0
     ]
     pool = non_generic or candidates
     minimum_depth = min(len(path.parts) for path in pool)
@@ -267,6 +361,8 @@ def _public_api_path(
         for path in valid_paths
         if path.name == "__init__.py"
         and not _is_supporting_path(path)
+        and _generated_penalty(path) == 0
+        and _niche_penalty(path) == 0
     ]
 
     if not candidates:
@@ -319,6 +415,8 @@ def _core_seeds(
             score += PUBLIC_API_BONUS
 
         score -= _module_penalty(path, base_directories)
+        score -= _generated_penalty(path)
+        score -= _niche_penalty(path)
 
         if score <= 0:
             continue
@@ -378,16 +476,42 @@ def _bound_seeds(
 
 def _dependency_key(
     path: Path,
+    graph: DependencyGraph,
+    valid_paths: set[Path],
+    nodes: set[Path],
     prefer_production: bool,
     base_directories: set[Path],
-) -> tuple[int, int, int, str]:
+) -> tuple[int, ...]:
     if not prefer_production:
-        return (0, 0, 0, str(path))
+        return (0, 0, 0, 0, 0, 0, 0, 0, 0)
+
+    return _production_rank(
+        path,
+        graph,
+        valid_paths,
+        nodes,
+        base_directories,
+    )
+
+
+def _walk_candidate_key(
+    item: tuple[Path, int, str],
+    graph: DependencyGraph,
+    valid_paths: set[Path],
+    nodes: set[Path],
+    base_directories: set[Path],
+) -> tuple[tuple[int, ...], int, str]:
+    path, depth, _ = item
 
     return (
-        1 if _is_supporting_path(path) else 0,
-        _generic_penalty(path),
-        _private_penalty(path, base_directories),
+        _production_rank(
+            path,
+            graph,
+            valid_paths,
+            nodes,
+            base_directories,
+        ),
+        depth,
         str(path),
     )
 
@@ -404,6 +528,7 @@ def _walk_dependencies(
     base_directories: set[Path],
 ) -> None:
     nodes = set(graph.nodes())
+    ranking_paths = allowed_paths if allowed_paths is not None else nodes
     queue = [(path, 0) for path in seeds]
     index = 0
 
@@ -415,6 +540,9 @@ def _walk_dependencies(
             graph.imports_of.get(current, set()),
             key=lambda path: _dependency_key(
                 path,
+                graph,
+                ranking_paths,
+                nodes,
                 prefer_production,
                 base_directories,
             ),
@@ -460,11 +588,13 @@ def _fallback_order(
     return sorted(
         candidates,
         key=lambda path: (
-            1 if _is_supporting_path(path) else 0,
-            1 if _is_test_path(path) else 0,
-            _generic_penalty(path),
-            _private_penalty(path, base_directories),
-            -_production_in_degree(graph, path, valid_paths),
+            _production_rank(
+                path,
+                graph,
+                valid_paths,
+                nodes,
+                base_directories,
+            ),
             -graph.in_degree(path),
             str(path),
         ),
@@ -526,15 +656,21 @@ def _representative_test(
 def _generate_primary_path(
     graph: DependencyGraph,
     entrypoints: list[Path],
+    file_infos: list[FileInfo] | None,
     max_files: int,
 ) -> list[ReadingStep]:
     nodes = set(graph.nodes())
+    valid_paths = _valid_paths(graph, file_infos)
     visited: set[Path] = set()
     candidates: list[tuple[Path, int, str]] = []
     seeds: list[Path] = []
 
     for path in map(Path, entrypoints):
-        if path in nodes and path not in visited:
+        if (
+            path in valid_paths
+            and path in nodes
+            and path not in visited
+        ):
             visited.add(path)
             seeds.append(path)
             candidates.append((path, 0, "Detected application entry point"))
@@ -544,16 +680,35 @@ def _generate_primary_path(
         seeds,
         visited,
         candidates,
-        prefer_production=False,
+        prefer_production=True,
         include_tests=True,
-        allowed_paths=None,
+        allowed_paths=valid_paths,
         base_directories=set(),
     )
 
-    for path in sorted(
-        nodes - visited,
-        key=lambda path: (-graph.in_degree(path), str(path)),
-    ):
+    seed_candidates = candidates[:len(seeds)]
+    dependency_candidates = candidates[len(seeds):]
+    dependency_candidates.sort(
+        key=lambda item: _walk_candidate_key(
+            item,
+            graph,
+            valid_paths,
+            nodes,
+            set(),
+        ),
+    )
+    candidates = seed_candidates + dependency_candidates
+    selected_paths = {path for path, _, _ in candidates}
+    fallback = _fallback_order(
+        graph,
+        nodes,
+        valid_paths,
+        selected_paths,
+        include_tests=True,
+        base_directories=set(),
+    )
+
+    for path in fallback:
         candidates.append(
             (
                 path,
@@ -640,14 +795,13 @@ def _generate_library_path(
     seed_candidates = candidates[:len(seeds)]
     dependency_candidates = candidates[len(seeds):]
     dependency_candidates.sort(
-        key=lambda item: (
-            1 if _is_supporting_path(item[0]) else 0,
-            _generic_penalty(item[0]),
-            _private_penalty(item[0], base_directories),
-            item[1],
-            -_production_in_degree(graph, item[0], valid_paths),
-            str(item[0]),
-        )
+        key=lambda item: _walk_candidate_key(
+            item,
+            graph,
+            valid_paths,
+            nodes,
+            base_directories,
+        ),
     )
     candidates = seed_candidates + dependency_candidates
 
@@ -707,11 +861,22 @@ def generate_reading_path(
         return []
 
     raw_entrypoints = list(entrypoints)
+    valid_entrypoints = []
 
     if raw_entrypoints:
+        nodes = set(graph.nodes())
+        valid_paths = _valid_paths(graph, file_infos)
+        valid_entrypoints = [
+            path
+            for path in map(Path, raw_entrypoints)
+            if path in valid_paths and path in nodes
+        ]
+
+    if valid_entrypoints:
         return _generate_primary_path(
             graph,
-            raw_entrypoints,
+            valid_entrypoints,
+            file_infos,
             max_files,
         )
 

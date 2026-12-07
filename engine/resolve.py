@@ -41,6 +41,21 @@ def build_module_map(
     return module_map
 
 
+def build_path_module_index(
+    module_map: dict[str, Path],
+) -> dict[Path, list[str]]:
+    """Index module names by path so importer lookup is not a linear scan."""
+    index: dict[Path, list[str]] = {}
+
+    for name, path in module_map.items():
+        index.setdefault(Path(path), []).append(name)
+
+    for names in index.values():
+        names.sort(key=lambda name: (-len(name), name))
+
+    return index
+
+
 def _longest_prefix_match(
     dotted_name: str,
     module_map: dict[str, Path],
@@ -89,19 +104,19 @@ def resolve_absolute_import(
 def _get_importer_package(
     importer_path: Path,
     module_map: dict[str, Path],
+    path_to_names: dict[Path, list[str]] | None = None,
 ) -> list[str]:
     """Determine the importer's package using its path in the module map."""
     importer = Path(importer_path)
 
+    if path_to_names is None:
+        path_to_names = build_path_module_index(module_map)
+
     # Prefer the module name associated with the exact importing file.
-    matching_names = [
-        name
-        for name, path in module_map.items()
-        if Path(path) == importer
-    ]
+    matching_names = path_to_names.get(importer, [])
 
     if matching_names:
-        module_name = max(matching_names, key=len)
+        module_name = matching_names[0]
 
         if importer.name == "__init__.py":
             return module_name.split(".")
@@ -123,6 +138,7 @@ def resolve_relative_import(
     record: ImportRecord,
     importer_path: Path,
     module_map: dict[str, Path],
+    path_to_names: dict[Path, list[str]] | None = None,
 ) -> list[Path]:
     """Resolve a relative import to repository files, if possible.
 
@@ -134,6 +150,7 @@ def resolve_relative_import(
     package_parts = _get_importer_package(
         Path(importer_path),
         module_map,
+        path_to_names,
     )
 
     # One dot means the current package.

@@ -2,7 +2,11 @@
 from pathlib import Path
 
 from engine.parse import ImportRecord
-from engine.resolve import build_module_map, resolve_relative_import
+from engine.resolve import (
+    build_module_map,
+    build_path_module_index,
+    resolve_relative_import,
+)
 
 
 MODULES = {
@@ -97,3 +101,42 @@ def test_module_map_supports_package_layout():
     assert module_map["pkg"] == Path("pkg/__init__.py")
     assert module_map["pkg.main"] == Path("pkg/main.py")
     assert module_map["pkg.utils"] == Path("pkg/utils.py")
+
+
+def test_prebuilt_path_index_supports_relative_resolution():
+    path_to_names = build_path_module_index(MODULES)
+
+    result = resolve_relative_import(
+        rec("models", ["User"], level=2),
+        Path("pkg/sub/worker.py"),
+        MODULES,
+        path_to_names,
+    )
+
+    assert result == [Path("pkg/models.py")]
+
+
+def test_indexed_and_non_indexed_resolution_are_equivalent():
+    path_to_names = build_path_module_index(MODULES)
+    cases = [
+        (rec("utils", ["helper"]), "pkg/main.py"),
+        (rec(None, ["utils"]), "pkg/main.py"),
+        (rec(None, ["*"]), "pkg/main.py"),
+        (rec("models", ["User"], level=2), "pkg/sub/worker.py"),
+        (rec(None, ["helpers"]), "pkg/sub/worker.py"),
+        (rec(None, ["utils"]), "pkg/__init__.py"),
+        (rec("pkg.utils", ["helper"], level=0), "pkg/main.py"),
+        (rec("models", ["User"], level=4), "pkg/sub/worker.py"),
+        (rec("missing", ["helper"]), "pkg/main.py"),
+    ]
+
+    for record, importer in cases:
+        expected = resolve_relative_import(record, Path(importer), MODULES)
+        indexed = resolve_relative_import(
+            record,
+            Path(importer),
+            MODULES,
+            path_to_names,
+        )
+
+        assert indexed == expected
