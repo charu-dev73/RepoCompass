@@ -50,13 +50,13 @@ def test_detects_common_entrypoint_names():
 def test_detects_main_guard():
     files = [
         parse_file(
-            "scripts/start.py",
+            "start.py",
             'if __name__ == "__main__":\n    print("hello")\n',
         ),
         parse_file("helper.py"),
     ]
 
-    assert detect_entrypoints(files) == [Path("scripts/start.py")]
+    assert detect_entrypoints(files) == [Path("start.py")]
 
 
 def test_package_main_module_is_an_entrypoint():
@@ -134,17 +134,17 @@ def test_application_main_ranks_above_imported_utility_guard():
 
 def test_standalone_script_imported_only_by_tests_remains_an_entrypoint():
     files = [
-        parse_file("scripts/start.py", MAIN_GUARD),
+        parse_file("start.py", MAIN_GUARD),
         parse_file(
             "tests/test_start.py",
-            "import scripts.start\n",
+            "import start\n",
         ),
     ]
 
     graph = build_dependency_graph(files)
 
     assert detect_entrypoints(files, graph) == [
-        Path("scripts/start.py")
+        Path("start.py")
     ]
 
 
@@ -193,6 +193,19 @@ def test_runnable_script_in_examples_directory_is_secondary():
 
     assert groups.primary == []
     assert groups.secondary == [path]
+
+
+def test_nested_scripts_directory_is_not_demoted():
+    path = Path("src/pkg/scripts/run.py")
+    files = [
+        parse_file("src/pkg/__init__.py"),
+        parse_file(str(path), MAIN_GUARD),
+    ]
+
+    groups = detect_entrypoint_groups(files)
+
+    assert groups.primary == [path]
+    assert groups.secondary == []
 
 
 def test_genuine_application_entrypoint_is_primary():

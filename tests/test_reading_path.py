@@ -1,9 +1,12 @@
 
 from pathlib import Path
 
-from engine.entrypoints import detect_entrypoints
+from engine.entrypoints import (
+    detect_entrypoint_groups,
+    detect_entrypoints,
+)
 from engine.graph import DependencyGraph, build_dependency_graph
-from engine.parse import parse_source
+from engine.parse import parse_files, parse_source
 from engine.reading_path import generate_reading_path
 
 
@@ -38,6 +41,31 @@ def make_files(nodes, broken=()):
     return files
 
 
+def write_repo(root, sources):
+    for name, source in sources.items():
+        path = Path(root) / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(source, encoding="utf-8")
+
+
+def write_scripts(root, scripts):
+    lines = ["[project.scripts]"]
+
+    for name, target in scripts.items():
+        lines.append(f'{name} = "{target}"')
+
+    (Path(root) / "pyproject.toml").write_text(
+        "\n".join(lines) + "\n",
+        encoding="utf-8",
+    )
+
+
+def load_repo(root, sources):
+    paths = [Path(name) for name in sources]
+    files = parse_files(root, paths)
+    return files, build_dependency_graph(files)
+
+
 def test_path_follows_dependencies():
     graph = make_graph(
         [("main.py", "service.py"), ("service.py", "db.py")],
@@ -54,10 +82,10 @@ def test_path_follows_dependencies():
     assert [step.order for step in result] == [1, 2, 3]
 
 
-def test_preserves_supplied_entrypoint_priority_order():
+def test_seeds_first_two_entrypoints_and_ranks_remaining_candidates():
     graph = make_graph(
-        [],
-        ["app.py", "cli.py", "main.py"],
+        [("main.py", "service.py")],
+        ["app.py", "cli.py", "main.py", "service.py"],
     )
 
     result = generate_reading_path(
@@ -68,7 +96,129 @@ def test_preserves_supplied_entrypoint_priority_order():
     assert [step.path for step in result] == [
         Path("main.py"),
         Path("cli.py"),
+        Path("service.py"),
         Path("app.py"),
+    ]
+
+
+def test_entrypoint_seeding_limits_wrappers_and_keeps_core(tmp_path):
+    sources = {
+        "alpha/__init__.py": "def main():\n    pass\n",
+        "alpha/__main__.py": "from .core import run\n",
+        "alpha/core.py": "def run():\n    pass\n",
+        "beta/__init__.py": "def main():\n    pass\n",
+        "beta/__main__.py": "",
+        "gamma/__init__.py": "def main():\n    pass\n",
+        "gamma/__main__.py": "",
+        "action/main.py": "def main():\n    pass\n",
+    }
+    write_repo(tmp_path, sources)
+    write_scripts(
+        tmp_path,
+        {
+            "alpha": "alpha:main",
+            "beta": "beta:main",
+            "gamma": "gamma:main",
+        },
+    )
+    files, graph = load_repo(tmp_path, sources)
+
+    groups = detect_entrypoint_groups(files, graph, root=tmp_path)
+    result = generate_reading_path(
+        graph,
+        groups.primary,
+        secondary_entrypoints=groups.secondary,
+        file_infos=files,
+    )
+    paths = [step.path for step in result]
+    detected = [
+        step
+        for step in result
+        if step.reason == "Detected application entry point"
+    ]
+
+    assert Path("action/main.py") in groups.secondary
+    assert Path("action/main.py") not in groups.primary
+    assert len(detected) <= 2
+    assert Path("alpha/core.py") in paths
+
+
+def test_console_entrypoints_rank_core_app_in_top_three(tmp_path):
+    sources = {
+        "service/__init__.py": "",
+        "service/__main__.py": "from .cli import main\n",
+        "service/cli.py": (
+            "from .app import app\n\n"
+            "def main():\n"
+            "    pass\n"
+        ),
+        "service/app.py": "app = object()\n",
+    }
+    write_repo(tmp_path, sources)
+    files, graph = load_repo(tmp_path, sources)
+
+    groups = detect_entrypoint_groups(files, graph, root=tmp_path)
+    result = generate_reading_path(
+        graph,
+        groups.primary,
+        secondary_entrypoints=groups.secondary,
+        file_infos=files,
+    )
+    paths = [step.path for step in result]
+
+    assert Path("service/__main__.py") in paths[:3]
+    assert Path("service/cli.py") in paths[:3]
+    assert Path("service/app.py") in paths[:3]
+
+
+def test_auxiliary_extras_are_secondary_and_not_in_primary_path(
+    tmp_path,
+):
+    main_guard = 'if __name__ == "__main__":\n    main()\n'
+    sources = {
+        "app/__init__.py": "",
+        "app/__main__.py": "from .core import run\n",
+        "app/core.py": "def run():\n    pass\n",
+        "extras/profiling/run.py": main_guard,
+        "extras/packaging/build.py": main_guard,
+    }
+    write_repo(tmp_path, sources)
+    files, graph = load_repo(tmp_path, sources)
+
+    groups = detect_entrypoint_groups(files, graph, root=tmp_path)
+    result = generate_reading_path(
+        graph,
+        groups.primary,
+        secondary_entrypoints=groups.secondary,
+        file_infos=files,
+        max_files=3,
+    )
+    paths = [step.path for step in result]
+
+    assert Path("extras/profiling/run.py") in groups.secondary
+    assert Path("extras/packaging/build.py") in groups.secondary
+    assert Path("extras/profiling/run.py") not in groups.primary
+    assert Path("extras/packaging/build.py") not in groups.primary
+    assert Path("extras/profiling/run.py") not in paths
+    assert Path("extras/packaging/build.py") not in paths
+
+
+def test_single_entry_application_still_starts_with_main(tmp_path):
+    sources = {
+        "main.py": "import service\n",
+        "service.py": "import helper\n",
+        "helper.py": "",
+    }
+    write_repo(tmp_path, sources)
+    files, graph = load_repo(tmp_path, sources)
+
+    groups = detect_entrypoint_groups(files, graph, root=tmp_path)
+    result = generate_reading_path(graph, groups.primary, file_infos=files)
+
+    assert [step.path for step in result] == [
+        Path("main.py"),
+        Path("service.py"),
+        Path("helper.py"),
     ]
 
 

@@ -74,6 +74,7 @@ API_SEED_LIMIT = 2
 CORE_SEED_LIMIT = 3
 SECONDARY_SEED_LIMIT = 2
 MAX_SEED_COUNT = 6
+ENTRYPOINT_SEED_LIMIT = 2
 PUBLIC_API_BONUS = 30
 GENERIC_DIRECTORY_PENALTY = 250
 GENERIC_MODULE_PENALTY = 80
@@ -664,16 +665,24 @@ def _generate_primary_path(
     visited: set[Path] = set()
     candidates: list[tuple[Path, int, str]] = []
     seeds: list[Path] = []
+    unseeded_entrypoints: list[Path] = []
 
     for path in map(Path, entrypoints):
         if (
-            path in valid_paths
-            and path in nodes
-            and path not in visited
+            path not in valid_paths
+            or path not in nodes
+            or path in visited
+            or path in unseeded_entrypoints
         ):
-            visited.add(path)
-            seeds.append(path)
-            candidates.append((path, 0, "Detected application entry point"))
+            continue
+
+        if len(seeds) >= ENTRYPOINT_SEED_LIMIT:
+            unseeded_entrypoints.append(path)
+            continue
+
+        visited.add(path)
+        seeds.append(path)
+        candidates.append((path, 0, "Detected application entry point"))
 
     _walk_dependencies(
         graph,
@@ -688,6 +697,20 @@ def _generate_primary_path(
 
     seed_candidates = candidates[:len(seeds)]
     dependency_candidates = candidates[len(seeds):]
+
+    for path in unseeded_entrypoints:
+        if path in visited:
+            continue
+
+        visited.add(path)
+        dependency_candidates.append(
+            (
+                path,
+                DISCONNECTED_DEPTH,
+                "Additional repository file not reached from an entry point",
+            )
+        )
+
     dependency_candidates.sort(
         key=lambda item: _walk_candidate_key(
             item,

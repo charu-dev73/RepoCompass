@@ -49,6 +49,14 @@ SUPPORTING_DIRECTORY_NAMES = {
     "tutorials",
 }
 
+AUXILIARY_TOP_LEVEL_DIRECTORY_NAMES = {
+    "action",
+    "extras",
+    "packaging",
+    "profiling",
+    "scripts",
+}
+
 # A main guard alone is weaker evidence than a conventional entry-point name.
 # It usually marks a script that can be run directly, but library modules also
 # use it to support direct execution.
@@ -77,6 +85,14 @@ def _is_test_path(path: Path) -> bool:
 def _is_supporting_path(path: Path) -> bool:
     """Return True for runnable files in test or example-style directories."""
     if _is_test_path(path):
+        return True
+
+    path = Path(path)
+
+    if (
+        len(path.parts) > 1
+        and path.parts[0].lower() in AUXILIARY_TOP_LEVEL_DIRECTORY_NAMES
+    ):
         return True
 
     return any(
