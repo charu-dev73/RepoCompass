@@ -1,3 +1,4 @@
+import warnings
 from pathlib import Path
 
 from engine.parse import parse_source
@@ -63,3 +64,14 @@ def test_null_bytes_do_not_crash():
 def test_source_is_parsed_but_never_executed():
     info = parse_source('raise RuntimeError("this must never run")\n', P)
     assert info.parse_error is None
+
+
+def test_invalid_escape_syntax_warning_is_suppressed():
+    source = 'value = "\\d"\n'
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        info = parse_source(source, P)
+
+    assert info.parse_error is None
+    assert info.line_count == 1

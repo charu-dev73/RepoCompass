@@ -1,6 +1,7 @@
 
 """Load and analyze a Python repository."""
 
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -94,7 +95,7 @@ def load_repository(
         issue_discovery = issue_result.as_dict()
 
         for warning in issue_result.warnings:
-            print(f"Warning: {warning}")
+            print(f"Warning: {warning}", file=sys.stderr)
 
         for issue in contribution_issues:
             issue_number = issue.get("number")

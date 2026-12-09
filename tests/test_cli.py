@@ -4,7 +4,8 @@ import zipfile
 
 import cli
 from engine import pipeline
-from engine.issues import IssueDiscoveryResult
+from engine.fetch import GitHubAPIError
+from engine.issues import IssueDiscoveryResult, IssueDiscoveryStatus
 
 
 def make_issue_repo_zip(path):
@@ -186,6 +187,20 @@ def test_io_error_prints_clean_error_and_returns_1(monkeypatch, capsys):
     assert "Traceback" not in captured.err
 
 
+def test_fetch_failure_prints_error_and_returns_1(monkeypatch, capsys):
+    def fail(*args, **kwargs):
+        raise GitHubAPIError("GitHub API unavailable")
+
+    monkeypatch.setattr(cli, "load_repository", fail)
+    monkeypatch.setattr(
+        "sys.argv",
+        ["cli.py", "https://github.com/example/repo"],
+    )
+
+    assert cli.main() == 1
+    assert "Error: GitHub API unavailable" in capsys.readouterr().err
+
+
 def _issue_snapshot(issue_discovery):
     from engine.discover import DiscoveryResult, DocDiscoveryResult
     from engine.graph import DependencyGraph
@@ -267,7 +282,7 @@ def test_budget_exhausted_with_zero_issues_is_not_fatal(monkeypatch, capsys):
     assert "Issue discovery failed" not in output
 
 
-def test_failed_issue_discovery_with_zero_issues_is_nonzero(
+def test_failed_issue_discovery_with_zero_issues_returns_zero(
     monkeypatch,
     capsys,
 ):
@@ -292,13 +307,52 @@ def test_failed_issue_discovery_with_zero_issues_is_nonzero(
         ["cli.py", "https://github.com/example/repo"],
     )
 
-    assert cli.main() == 1
-    output = capsys.readouterr().out
+    assert cli.main() == 0
+    captured = capsys.readouterr()
 
-    assert "Issue discovery failed." in output
-    assert "Issues found before failure: 0" in output
-    assert "Items scanned: 5" in output
-    assert "No matching open issues found." not in output
+    assert "Issue discovery failed." in captured.err
+    assert "Issues found before failure: 0" in captured.err
+    assert "Items scanned: 5" in captured.err
+    assert "Issue discovery failed." not in captured.out
+    assert "No matching open issues found." not in captured.out
+
+
+def test_failed_issue_discovery_warns_and_returns_zero(
+    monkeypatch,
+    capsys,
+):
+    def fake_download(owner, repo, dest_dir):
+        zip_path = dest_dir / "repo.zip"
+        make_issue_repo_zip(zip_path)
+        return zip_path
+
+    def fake_discovery(owner, repo):
+        return IssueDiscoveryResult(
+            status=IssueDiscoveryStatus.FAILED,
+            warnings=["could not fetch contribution issues: HTTP 500"],
+            error=RuntimeError("HTTP 500"),
+            scanned_items=5,
+            pages_fetched=1,
+        )
+
+    monkeypatch.setattr(pipeline, "download_repo_zip", fake_download)
+    monkeypatch.setattr(
+        pipeline,
+        "discover_contribution_issues",
+        fake_discovery,
+    )
+    monkeypatch.setattr(
+        "sys.argv",
+        ["cli.py", "https://github.com/example/repo"],
+    )
+
+    assert cli.main() == 0
+    captured = capsys.readouterr()
+
+    assert "Warning: could not fetch contribution issues" in captured.err
+    assert "Issue discovery failed." in captured.err
+    assert "Issues found before failure: 0" in captured.err
+    assert "Items scanned: 5" in captured.err
 
 
 def test_fetch_issues_disabled_preserves_normal_output(monkeypatch, capsys):

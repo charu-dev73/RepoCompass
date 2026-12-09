@@ -3,6 +3,7 @@ import os
 import re
 import zipfile
 import zlib
+from datetime import datetime
 from pathlib import Path, PurePosixPath
 from urllib.parse import urlparse
 
@@ -65,6 +66,19 @@ class GitHubAPIError(Exception):
     """Raised when GitHub cannot be reached or returns an unexpected response."""
 
 
+def _rate_limit_reset_local_time(response: httpx.Response) -> str | None:
+    reset = response.headers.get("X-RateLimit-Reset")
+
+    if reset is None:
+        return None
+
+    try:
+        reset_timestamp = int(reset)
+        return datetime.fromtimestamp(reset_timestamp).strftime("%H:%M")
+    except (OSError, OverflowError, TypeError, ValueError):
+        return None
+
+
 def _raise_for_github_status(
     response: httpx.Response,
     *,
@@ -77,6 +91,25 @@ def _raise_for_github_status(
         raise not_found_error(not_found_message)
 
     if response.status_code in (403, 429):
+        remaining = response.headers.get("X-RateLimit-Remaining")
+
+        if remaining is not None and remaining.strip() == "0":
+            message = (
+                "GitHub's API rate limit was reached while "
+                f"{action}. Unauthenticated requests are limited to 60 "
+                "per hour. Set the GITHUB_TOKEN environment variable "
+                "(a token with no scopes is enough for public repos) to "
+                "raise the limit."
+            )
+            reset_time = _rate_limit_reset_local_time(response)
+
+            if reset_time is not None:
+                message += (
+                    f" The limit resets at {reset_time} local time."
+                )
+
+            raise GitHubAPIError(message)
+
         raise GitHubAPIError(
             f"GitHub rate limit or access restriction reached while {action}"
         )

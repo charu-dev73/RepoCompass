@@ -198,6 +198,8 @@ def test_download_repo_zip_handles_rate_limit(
         }
 
     class FakeStreamResponse:
+        headers = {}
+
         def __enter__(self):
             return self
 

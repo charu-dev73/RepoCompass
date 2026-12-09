@@ -210,8 +210,8 @@ def test_malformed_optional_issue_data_warns_without_aborting(
 
     captured = capsys.readouterr()
 
-    assert "Warning: could not fetch contribution issues" in captured.out
-    assert "'labels' must be a list" in captured.out
+    assert "Warning: could not fetch contribution issues" in captured.err
+    assert "'labels' must be a list" in captured.err
 
 
 def test_load_repository_runs_the_full_chain(monkeypatch, tmp_path):
@@ -293,8 +293,8 @@ def test_issue_not_found_warns_without_aborting(
 
     captured = capsys.readouterr()
 
-    assert "Warning: could not fetch contribution issues" in captured.out
-    assert "not found" in captured.out
+    assert "Warning: could not fetch contribution issues" in captured.err
+    assert "not found" in captured.err
 
 
 def test_load_repository_private_repo_rejected(monkeypatch, tmp_path):
@@ -385,7 +385,7 @@ def test_budget_exhausted_issue_scan_keeps_partial_results(
     }
     assert 42 in snapshot.issue_file_matches
     assert 42 in snapshot.issue_doc_matches
-    assert f"Warning: {warning}" in capsys.readouterr().out
+    assert f"Warning: {warning}" in capsys.readouterr().err
 
 
 def test_load_repository_resolves_symlinked_workdir(

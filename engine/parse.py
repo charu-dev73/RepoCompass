@@ -1,4 +1,5 @@
 import ast
+import warnings
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -93,7 +94,10 @@ def parse_source(source: bytes | str, path: Path) -> FileInfo:
     )
 
     try:
-        tree = ast.parse(source)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", SyntaxWarning)
+            warnings.simplefilter("ignore", DeprecationWarning)
+            tree = ast.parse(source)
     except (SyntaxError, ValueError, RecursionError) as exc:
         info.parse_error = f"{type(exc).__name__}: {exc}"
         return info

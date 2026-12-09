@@ -2,6 +2,7 @@ import stat
 import struct
 import tempfile
 import zipfile
+from datetime import datetime
 from pathlib import Path
 
 import httpx
@@ -100,6 +101,61 @@ def test_get_repo_info_rate_limit(monkeypatch, status_code):
 
     with pytest.raises(GitHubAPIError):
         get_repo_info("pallets", "flask")
+
+
+@pytest.mark.parametrize("status_code", [403, 429])
+def test_get_repo_info_rate_limit_message_is_actionable(
+    monkeypatch,
+    status_code,
+):
+    reset = 1_700_000_000
+
+    def fake_get(*args, **kwargs):
+        return httpx.Response(
+            status_code,
+            headers={
+                "X-RateLimit-Remaining": "0",
+                "X-RateLimit-Reset": str(reset),
+            },
+        )
+
+    monkeypatch.setattr(httpx, "get", fake_get)
+
+    with pytest.raises(GitHubAPIError) as exc_info:
+        get_repo_info("pallets", "flask")
+
+    message = str(exc_info.value)
+
+    assert "GitHub's API rate limit was reached" in message
+    assert "60" in message
+    assert "GITHUB_TOKEN" in message
+    assert datetime.fromtimestamp(reset).strftime("%H:%M") in message
+
+
+@pytest.mark.parametrize(
+    "headers",
+    [
+        {},
+        {"X-RateLimit-Remaining": "not-a-number"},
+        {"X-RateLimit-Remaining": ""},
+    ],
+)
+def test_get_repo_info_403_without_zero_remaining_uses_generic_message(
+    monkeypatch,
+    headers,
+):
+    def fake_get(*args, **kwargs):
+        return httpx.Response(403, headers=headers)
+
+    monkeypatch.setattr(httpx, "get", fake_get)
+
+    with pytest.raises(GitHubAPIError) as exc_info:
+        get_repo_info("pallets", "flask")
+
+    assert str(exc_info.value) == (
+        "GitHub rate limit or access restriction reached while "
+        "fetching metadata for pallets/flask"
+    )
 
 
 def test_get_repo_info_unexpected_status(monkeypatch):

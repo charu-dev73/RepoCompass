@@ -111,7 +111,6 @@ def main() -> int:
                 if issue_discovery
                 else None
             )
-            issue_failure = issue_status == "failed"
 
             if issue_status == "failed":
                 scanned_items = (
@@ -119,12 +118,16 @@ def main() -> int:
                     if issue_discovery
                     else 0
                 )
-                print("  Issue discovery failed.")
+                print("  Issue discovery failed.", file=sys.stderr)
                 print(
                     "  Issues found before failure: "
-                    f"{len(snapshot.contribution_issues)}"
+                    f"{len(snapshot.contribution_issues)}",
+                    file=sys.stderr,
                 )
-                print(f"  Items scanned: {scanned_items}")
+                print(
+                    f"  Items scanned: {scanned_items}",
+                    file=sys.stderr,
+                )
             elif issue_status == "budget_exhausted":
                 scanned_items = (
                     issue_discovery.get("scanned_items", 0)
@@ -213,9 +216,6 @@ def main() -> int:
 
     except EXPECTED_ERRORS as exc:
         print(f"Error: {exc}", file=sys.stderr)
-        return 1
-
-    if issue_failure:
         return 1
 
     return 0
