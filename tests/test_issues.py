@@ -20,6 +20,14 @@ def mock_response(payload, status_code=200, headers=None):
     )
 
 
+def label_payload(*labels):
+    return [{"name": label} for label in labels]
+
+
+def is_labels_request(url):
+    return str(url).split("?", 1)[0].endswith("/labels")
+
+
 def issue_payload(number, *, labels=None, title="Eligible issue"):
     return {
         "number": number,
@@ -340,6 +348,9 @@ def test_pagination_finds_eligible_issue_on_page_two(monkeypatch):
     next_page = "https://api.github.com/repos/example/repo/issues?page=2"
 
     def fake_get(url, **kwargs):
+        if is_labels_request(url):
+            return mock_response(label_payload(*CANDIDATE_LABELS))
+
         calls.append((url, kwargs))
 
         if len(calls) == 1:
@@ -372,6 +383,9 @@ def test_pr_heavy_pages_do_not_prevent_eligible_issue_discovery(monkeypatch):
     next_page = "https://api.github.com/repos/example/repo/issues?page=2"
 
     def fake_get(url, **kwargs):
+        if is_labels_request(url):
+            return mock_response(label_payload(*CANDIDATE_LABELS))
+
         calls.append(url)
 
         if len(calls) == 1:
@@ -399,6 +413,9 @@ def test_pagination_stops_when_result_limit_is_reached(monkeypatch):
     calls = []
 
     def fake_get(url, **kwargs):
+        if is_labels_request(url):
+            return mock_response(label_payload(*CANDIDATE_LABELS))
+
         calls.append(url)
         return mock_response([
             issue_payload(12),
@@ -421,6 +438,9 @@ def test_scan_budget_returns_incomplete_partial_result(monkeypatch):
     next_page = "https://api.github.com/repos/example/repo/issues?page=2"
 
     def fake_get(url, **kwargs):
+        if is_labels_request(url):
+            return mock_response(label_payload(*CANDIDATE_LABELS))
+
         calls.append(url)
         return mock_response(
             [
@@ -595,6 +615,9 @@ def test_candidate_retrieval_requests_labels_and_fallback(monkeypatch):
     calls = []
 
     def fake_get(url, **kwargs):
+        if is_labels_request(url):
+            return mock_response(label_payload(*CANDIDATE_LABELS))
+
         params = kwargs.get("params") or {}
         calls.append(params.get("labels"))
         return mock_response([])
@@ -618,6 +641,9 @@ def test_cross_host_pagination_is_rejected_without_request(monkeypatch):
     calls = []
 
     def fake_get(url, **kwargs):
+        if is_labels_request(url):
+            return mock_response(label_payload(*CANDIDATE_LABELS))
+
         calls.append((url, kwargs.get("headers")))
         return mock_response(
             [],
@@ -654,6 +680,9 @@ def test_unsafe_pagination_urls_are_rejected(monkeypatch, unsafe_url):
     calls = []
 
     def fake_get(url, **kwargs):
+        if is_labels_request(url):
+            return mock_response(label_payload(*CANDIDATE_LABELS))
+
         calls.append(url)
         return mock_response(
             [],
@@ -716,6 +745,9 @@ def test_partial_results_survive_page_two_failure(monkeypatch):
     next_page = "https://api.github.com/repos/example/repo/issues?page=2"
 
     def fake_get(url, **kwargs):
+        if is_labels_request(url):
+            return mock_response(label_payload(*CANDIDATE_LABELS))
+
         calls.append(url)
 
         if len(calls) == 1:
@@ -744,6 +776,9 @@ def test_label_filtered_retrieval_finds_issue_before_mixed_fallback(
     calls = []
 
     def fake_get(url, **kwargs):
+        if is_labels_request(url):
+            return mock_response(label_payload(*CANDIDATE_LABELS))
+
         params = kwargs.get("params") or {}
         calls.append(params.get("labels"))
 
@@ -768,6 +803,9 @@ def test_duplicate_issues_across_sources_are_removed(monkeypatch):
     calls = []
 
     def fake_get(url, **kwargs):
+        if is_labels_request(url):
+            return mock_response(label_payload(*CANDIDATE_LABELS))
+
         calls.append(url)
         return mock_response([issue_payload(12)])
 
@@ -785,6 +823,9 @@ def test_hyphenated_and_underscored_label_variants_are_queried(monkeypatch):
     calls = []
 
     def fake_get(url, **kwargs):
+        if is_labels_request(url):
+            return mock_response(label_payload(*CANDIDATE_LABELS))
+
         params = kwargs.get("params") or {}
         labels = params.get("labels")
         calls.append(labels)
@@ -875,6 +916,9 @@ def test_limit_reached_at_global_budget_with_next_page_is_incomplete(
     next_page = "https://api.github.com/repos/example/repo/issues?page=2"
 
     def fake_get(url, **kwargs):
+        if is_labels_request(url):
+            return mock_response(label_payload(*CANDIDATE_LABELS))
+
         calls.append(url)
         return mock_response(
             [issue_payload(12)],
@@ -906,6 +950,9 @@ def test_limit_reached_at_source_quota_with_next_page_is_incomplete(
     next_page = "https://api.github.com/repos/example/repo/issues?page=2"
 
     def fake_get(url, **kwargs):
+        if is_labels_request(url):
+            return mock_response(label_payload(*CANDIDATE_LABELS))
+
         params = kwargs.get("params") or {}
         calls.append((params.get("labels"), url))
         if params.get("labels") == "good first issue":
@@ -939,6 +986,9 @@ def test_limit_reached_on_final_page_without_next_page_is_complete(
     calls = []
 
     def fake_get(url, **kwargs):
+        if is_labels_request(url):
+            return mock_response(label_payload(*CANDIDATE_LABELS))
+
         calls.append(url)
         return mock_response([issue_payload(12)])
 
@@ -964,6 +1014,9 @@ def test_mid_page_truncation_is_incomplete(monkeypatch):
     calls = []
 
     def fake_get(url, **kwargs):
+        if is_labels_request(url):
+            return mock_response(label_payload(*CANDIDATE_LABELS))
+
         calls.append(url)
 
         if len(calls) == 1:
@@ -995,3 +1048,226 @@ def test_mid_page_truncation_is_incomplete(monkeypatch):
     assert result.scanned_items == 1
     assert result.pages_fetched == len(CANDIDATE_LABELS) + 1
     assert "more candidates were available" in result.warnings[0]
+
+
+def test_label_lookup_queries_only_existing_candidate_labels(monkeypatch):
+    label_queries = []
+
+    def fake_get(url, **kwargs):
+        if is_labels_request(url):
+            return mock_response(
+                label_payload("bug", "Good First Issue", "docs")
+            )
+
+        params = kwargs.get("params") or {}
+        label_queries.append(params.get("labels"))
+        return mock_response([])
+
+    monkeypatch.setattr("engine.issues.httpx.get", fake_get)
+
+    result = discover_contribution_issues("example", "repo")
+
+    assert label_queries == ["Good First Issue", None]
+    assert result.status is IssueDiscoveryStatus.COMPLETE
+
+
+def test_label_lookup_without_candidate_labels_skips_label_scans(
+    monkeypatch,
+):
+    label_queries = []
+
+    def fake_get(url, **kwargs):
+        if is_labels_request(url):
+            return mock_response(label_payload("bug", "docs"))
+
+        params = kwargs.get("params") or {}
+        label_queries.append(params.get("labels"))
+        return mock_response([])
+
+    monkeypatch.setattr("engine.issues.httpx.get", fake_get)
+
+    result = discover_contribution_issues("example", "repo")
+
+    assert label_queries == [None]
+    assert result.status is IssueDiscoveryStatus.COMPLETE
+
+
+def test_label_lookup_http_error_falls_back_to_all_candidate_labels(
+    monkeypatch,
+):
+    label_queries = []
+
+    def fake_get(url, **kwargs):
+        if is_labels_request(url):
+            return mock_response({}, status_code=500)
+
+        params = kwargs.get("params") or {}
+        label_queries.append(params.get("labels"))
+        return mock_response([issue_payload(77)])
+
+    monkeypatch.setattr("engine.issues.httpx.get", fake_get)
+
+    result = discover_contribution_issues("example", "repo")
+
+    assert label_queries == [*CANDIDATE_LABELS, None]
+    assert [issue["number"] for issue in result.issues] == [77]
+    assert result.status is IssueDiscoveryStatus.COMPLETE
+
+
+def test_malformed_label_payload_falls_back_to_all_candidate_labels(
+    monkeypatch,
+):
+    label_queries = []
+
+    def fake_get(url, **kwargs):
+        if is_labels_request(url):
+            return mock_response([{"name": 12}])
+
+        params = kwargs.get("params") or {}
+        label_queries.append(params.get("labels"))
+        return mock_response([issue_payload(88)])
+
+    monkeypatch.setattr("engine.issues.httpx.get", fake_get)
+
+    result = discover_contribution_issues("example", "repo")
+
+    assert label_queries == [*CANDIDATE_LABELS, None]
+    assert [issue["number"] for issue in result.issues] == [88]
+    assert result.status is IssueDiscoveryStatus.COMPLETE
+
+
+def test_rate_limited_label_lookup_fails_without_fallback(monkeypatch):
+    label_calls = 0
+    label_queries = []
+
+    def fake_get(url, **kwargs):
+        nonlocal label_calls
+
+        if is_labels_request(url):
+            label_calls += 1
+            return mock_response(
+                {},
+                status_code=403,
+                headers={
+                    "Retry-After": "60",
+                    "X-RateLimit-Reset": "1700000000",
+                    "X-RateLimit-Remaining": "0",
+                },
+            )
+
+        params = kwargs.get("params") or {}
+        label_queries.append(params.get("labels"))
+        return mock_response([])
+
+    monkeypatch.setattr("engine.issues.httpx.get", fake_get)
+
+    result = discover_contribution_issues("example", "repo")
+
+    assert label_calls == 1
+    assert label_queries == []
+    assert result.status is IssueDiscoveryStatus.FAILED
+    assert result.as_dict()["error"] == {
+        "type": "GitHubAPIError",
+        "message": (
+            "GitHub rate limit or access restriction reached while "
+            "fetching issues for example/repo "
+            "(Retry-After: 60; X-RateLimit-Reset: 1700000000)"
+        ),
+        "status_code": 403,
+        "retry_after": "60",
+        "rate_limit_reset": "1700000000",
+    }
+    assert result.warnings[0] == (
+        "could not fetch contribution issues: "
+        "GitHub rate limit or access restriction reached while "
+        "fetching issues for example/repo "
+        "(Retry-After: 60; X-RateLimit-Reset: 1700000000)"
+    )
+
+
+def test_full_third_label_page_falls_back_to_all_candidate_labels(
+    monkeypatch,
+):
+    label_calls = 0
+    label_queries = []
+    first_page = [
+        {"name": f"label-{index}"}
+        for index in range(20)
+    ]
+    second_page = [
+        {"name": f"label-{index}"}
+        for index in range(20, 40)
+    ]
+    third_page = [
+        {"name": f"label-{index}"}
+        for index in range(40, 140)
+    ]
+
+    def fake_get(url, **kwargs):
+        nonlocal label_calls
+
+        if is_labels_request(url):
+            label_calls += 1
+
+            if label_calls == 1:
+                return mock_response(
+                    first_page,
+                    headers={
+                        "Link": (
+                            "<https://api.github.com/repos/example/repo/"
+                            'labels?page=2>; rel="next"'
+                        )
+                    },
+                )
+
+            if label_calls == 2:
+                return mock_response(
+                    second_page,
+                    headers={
+                        "Link": (
+                            "<https://api.github.com/repos/example/repo/"
+                            'labels?page=3>; rel="next"'
+                        )
+                    },
+                )
+
+            return mock_response(third_page)
+
+        params = kwargs.get("params") or {}
+        label_queries.append(params.get("labels"))
+        return mock_response([])
+
+    monkeypatch.setattr("engine.issues.httpx.get", fake_get)
+
+    result = discover_contribution_issues("example", "repo")
+
+    assert label_calls == 3
+    assert label_queries == [*CANDIDATE_LABELS, None]
+    assert result.status is IssueDiscoveryStatus.COMPLETE
+
+
+def test_label_lookup_uses_original_spelling_and_encoding(monkeypatch):
+    label_queries = []
+    encoded_queries = []
+
+    def fake_get(url, **kwargs):
+        if is_labels_request(url):
+            return mock_response(
+                label_payload("Good First Issue", "Help Wanted")
+            )
+
+        params = kwargs.get("params") or {}
+        label_queries.append(params.get("labels"))
+        encoded_queries.append(
+            httpx.URL(url, params=params).query.decode()
+        )
+        return mock_response([])
+
+    monkeypatch.setattr("engine.issues.httpx.get", fake_get)
+
+    result = discover_contribution_issues("example", "repo")
+
+    assert label_queries == ["Good First Issue", "Help Wanted", None]
+    assert "labels=Good+First+Issue" in encoded_queries[0]
+    assert "labels=Help+Wanted" in encoded_queries[1]
+    assert result.status is IssueDiscoveryStatus.COMPLETE

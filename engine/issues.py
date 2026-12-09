@@ -19,6 +19,7 @@ from engine.fetch import (
 
 GITHUB_API = "https://api.github.com"
 MAX_ITEMS_PER_PAGE = 100
+LABEL_LOOKUP_MAX_PAGES = 3
 DEFAULT_MAX_SCAN_ITEMS = 300
 CANDIDATE_LABELS = (
     "good first issue",
@@ -667,6 +668,132 @@ def _scan_candidate_source(
         url = next_url
 
 
+def _repository_label_names(
+    owner: str,
+    repo: str,
+    *,
+    timeout: float,
+) -> list[str] | None:
+    action = f"fetching issues for {owner}/{repo}"
+    url = f"{GITHUB_API}/repos/{owner}/{repo}/labels"
+    params: dict[str, Any] | None = {"per_page": MAX_ITEMS_PER_PAGE}
+    labels: list[str] = []
+    seen_urls: set[str] = set()
+
+    for page_number in range(1, LABEL_LOOKUP_MAX_PAGES + 1):
+        if url in seen_urls:
+            return None
+
+        seen_urls.add(url)
+
+        try:
+            response = httpx.get(
+                url,
+                headers=_github_headers(),
+                params=params,
+                timeout=timeout,
+            )
+        except (httpx.RequestError, httpx.InvalidURL):
+            return None
+
+        error = _error_for_response(
+            response,
+            action=action,
+            owner=owner,
+            repo=repo,
+        )
+
+        if error is not None:
+            if (
+                response.status_code in (403, 429)
+                and response.headers.get("X-RateLimit-Remaining") == "0"
+            ):
+                raise error
+
+            return None
+
+        try:
+            page_labels = _response_json(response, action=action)
+        except GitHubAPIError:
+            return None
+
+        if not isinstance(page_labels, list):
+            return None
+
+        for item in page_labels:
+            if not isinstance(item, dict):
+                return None
+
+            name = item.get("name")
+
+            if not isinstance(name, str):
+                return None
+
+            labels.append(name)
+
+        try:
+            next_url = _next_page_url(response, action=action)
+        except GitHubAPIError:
+            return None
+
+        if page_number >= LABEL_LOOKUP_MAX_PAGES:
+            if next_url is not None or len(page_labels) >= MAX_ITEMS_PER_PAGE:
+                return None
+
+            return labels
+
+        if next_url is None:
+            return labels
+
+        url = next_url
+        params = None
+
+    return None
+
+
+def _matching_repo_labels(repo_labels: list[str]) -> list[tuple[str, int]]:
+    candidate_order: dict[str, int] = {}
+
+    for index, label in enumerate(CANDIDATE_LABELS):
+        candidate_order.setdefault(_normalize_label(label), index)
+
+    matches: list[tuple[int, int, str]] = []
+
+    for repo_index, label in enumerate(repo_labels):
+        candidate_index = candidate_order.get(_normalize_label(label))
+
+        if candidate_index is not None:
+            matches.append((candidate_index, repo_index, label))
+
+    matches.sort(key=lambda item: (item[0], item[1]))
+    return [(label, candidate_index) for candidate_index, _, label in matches]
+
+
+def _issue_sources(
+    owner: str,
+    repo: str,
+    *,
+    timeout: float,
+) -> list[tuple[str | None, int]]:
+    sources = [*CANDIDATE_LABELS, None]
+    repo_labels = _repository_label_names(owner, repo, timeout=timeout)
+
+    if repo_labels is None:
+        return [
+            (label, source_index)
+            for source_index, label in enumerate(sources)
+        ]
+
+    matching_labels = _matching_repo_labels(repo_labels)
+    matching_sources = [
+        (label, candidate_index)
+        for label, candidate_index in matching_labels
+    ]
+    matching_sources.append((None, len(CANDIDATE_LABELS)))
+
+    return matching_sources
+
+
 def discover_contribution_issues(
     owner: str,
     repo: str,
@@ -687,10 +814,12 @@ def discover_contribution_issues(
         )
 
     state = _CandidateScanState()
-    sources: list[str | None] = [*CANDIDATE_LABELS, None]
+    total_sources = len(CANDIDATE_LABELS) + 1
 
     try:
-        for index, label in enumerate(sources):
+        sources = _issue_sources(owner, repo, timeout=timeout)
+
+        for index, (label, source_index) in enumerate(sources):
             remaining_total = max_scan_items - state.scanned_items
 
             if remaining_total <= 0:
@@ -703,7 +832,7 @@ def discover_contribution_issues(
                 )
                 break
 
-            remaining_sources = len(sources) - index
+            remaining_sources = total_sources - source_index
             source_quota = min(
                 remaining_total,
                 max(1, remaining_total // remaining_sources),
