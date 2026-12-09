@@ -132,7 +132,7 @@ Set `GITHUB_TOKEN` to use authenticated GitHub API access:
 export GITHUB_TOKEN="your_github_token"
 ```
 
-Authentication can improve API rate limits and reliability. One run uses roughly 2 to 5 GitHub API calls for a repository without labeled beginner issues, so the unauthenticated limit allows only a few runs per hour. Keep tokens private and never commit them to the repository. Private repositories are rejected, and any API deployment should use a token with no private-repo access (or no token).
+Authentication can improve API rate limits and reliability. One run uses roughly 4 to 7 GitHub API calls for a repository without labeled beginner issues, so the unauthenticated limit of 60 requests per hour allows roughly 8 to 15 runs per hour. Repositories with labeled beginner issues use a few more calls. Keep tokens private and never commit them to the repository. Private repositories are rejected, and any API deployment should use a token with no private-repo access (or no token).
 
 ## Project architecture
 
